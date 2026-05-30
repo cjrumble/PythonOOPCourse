@@ -1,13 +1,11 @@
 # 🍣 Object-Oriented Python — the Conveyor-Belt Course
 
 A self-paced course that teaches object-oriented Python by building a working
-*kaiten-zushi* (conveyor-belt sushi) restaurant simulator — one strain at a
+*kaiten-zushi* (conveyor-belt sushi) restaurant simulator — one need at a
 time, meeting each concept only when the code asks for it.
 
-A self-paced replica of Stephen Gruppetta's live workshop *"Object-Oriented
-Python: Master OOP & Write More Pythonic Code"* (Real Python), rebuilt around an
-original simulator. All credit for the original curriculum and pedagogy belongs
-to Stephen Gruppetta and Real Python.
+A self-paced Object-Oriented Python Course built around a simulator. This curriculum 
+and pedagogy sourced from Stephen Gruppetta and Real Python using Claude Opus 4.8.
 
 ## Start here
 Open **`index.html`** in a browser — it links all five lessons plus the bonus.
@@ -45,6 +43,4 @@ cd code/extensions/04-json-persistence && python run_tests.py   # 20 tests, no d
 - `python-oop/SKILL.md` — a bonus skill so an AI assistant codes in this style
 
 ## License / attribution
-Original course materials (prose, code, diagrams) for personal study. The
-accompanying book is not reproduced here. Curriculum and pedagogy credit:
-Stephen Gruppetta / Real Python.
+Original course materials (prose, code, diagrams) for personal study. 
