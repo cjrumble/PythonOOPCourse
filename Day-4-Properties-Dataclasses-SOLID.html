@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 · A Restaurant That Lasts — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Day 4 / 5</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">夕</div>
+  <div class="wrap">
+    <div class="kicker">Thursday · Session 4 · 2 hours</div>
+    <h1>A Restaurant<br>That Lasts</h1>
+    <div class="sub">Properties · Dataclasses · SOLID</div>
+    <p class="promise">A simulator you can keep is one that resists rot. Today we make attributes compute themselves and validate their own input, delete boilerplate with dataclasses, and meet the five SOLID principles — then run a full service where happy-hour pricing flips at 4pm, decided by an injected policy with no <code>if</code> in sight.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span><code>@property</code> &amp; <code>@dataclass</code></span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>SOLID in practice</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>full simulator run</span>
+    </div>
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 220" role="img" aria-label="A service clock with a happy-hour flip">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+          </defs>
+          <rect width="880" height="220" fill="url(#sky)"/>
+          <line x1="40" y1="80" x2="840" y2="80" stroke="#1B2A33" stroke-opacity=".2" stroke-width="2"/>
+          <g font-family="'JetBrains Mono',monospace" font-size="12" fill="#46585F">
+            <text x="60" y="64">15:20</text><text x="220" y="64">15:40</text>
+            <text x="400" y="64" fill="#D6492F" font-weight="600">16:00</text>
+            <text x="560" y="64">16:40</text><text x="740" y="64">17:20</text>
+          </g>
+          <g><circle cx="70" cy="80" r="6" fill="#28506E"/><circle cx="230" cy="80" r="6" fill="#28506E"/><circle cx="410" cy="80" r="9" fill="#D6492F"/><circle cx="570" cy="80" r="6" fill="#2F6B57"/><circle cx="750" cy="80" r="6" fill="#2F6B57"/></g>
+          <text x="410" y="36" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="600" font-size="15" fill="#D6492F">🌆 happy hour begins</text>
+          <text x="600" y="112" font-family="'JetBrains Mono',monospace" font-size="12" fill="#2F6B57">non-gold plates −20%</text>
+          <rect x="0" y="150" width="880" height="44" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2"><line x1="120" y1="194" x2="120" y2="208"/><line x1="320" y1="194" x2="320" y2="208"/><line x1="520" y1="194" x2="520" y2="208"/><line x1="720" y1="194" x2="720" y2="208"/></g>
+          <g id="plates">
+            <g class="plate" transform="translate(140,150)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#D6492F"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(380,150)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#2F6B57"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(620,150)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#C8922B"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#2b2b2b"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="beltcap">夕 — evening service: the policy decides the price, and at 4pm it changes its mind.</div>
+    </div>
+  </div>
+</header>
+
+
+<main class="wrap">
+
+<section class="reveal">
+  <span class="secnum">Yesterday → today</span>
+  <h2>Where we are</h2>
+  <p class="lead">We have a menu, plates that compose dishes, and a restaurant assembled from belts and diners. It works. Today is about making it <em>last</em>: attributes that can't drift out of sync or accept garbage, value objects with no hand-written boilerplate, and a design that bends instead of breaking when requirements change — which they always do.</p>
+  <div class="callout c-stephen"><span class="tag">▣ The theme</span>
+    <p>Day 1 stored the price in <code>self.price</code> once. Convenient — but if a plate's color ever changed, the price wouldn't. Today we close that gap, and a dozen like it, with three tools: <b>properties</b> (smart attributes), <b>dataclasses</b> (boilerplate gone), and <b>SOLID</b> (principles that keep change cheap).</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Today's 2 hours</span>
+  <h2>The plan</h2>
+  <div class="timeline">
+    <div class="tl"><span class="t">0:00–0:30</span><span class="d"><b><code>@property</code>.</b> Computed, read-only, and validated attributes.</span></div>
+    <div class="tl"><span class="t">0:30–0:55</span><span class="d"><b><code>@dataclass</code>.</b> Free <code>__init__</code>/<code>__repr__</code>/<code>__eq__</code>; <code>default_factory</code>; <code>frozen</code>.</span></div>
+    <div class="tl"><span class="t">0:55–1:15</span><span class="d"><b>SOLID, named.</b> The five principles, mapped onto our classes.</span></div>
+    <div class="tl"><span class="t">1:15–1:40</span><span class="d"><b>Open/Closed + Dependency Inversion</b> in depth, via pricing policies.</span></div>
+    <div class="tl"><span class="t">1:40–1:55</span><span class="d"><b>Full simulator run.</b> Happy hour flips at 4pm.</span></div>
+    <div class="tl"><span class="t">1:55–2:00</span><span class="d"><b>Recap + exercises.</b></span></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Learning objectives</span>
+  <h2>What you'll be able to do</h2>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Replace a stored value with a <b>computed</b> <code>@property</code>, and add a <b>validated setter</b>.</span></li>
+    <li><span class="num">2</span><span>Use <code>@dataclass</code> with <code>field(default_factory=...)</code> and <code>frozen=True</code>.</span></li>
+    <li><span class="num">3</span><span>Name all five <b>SOLID</b> principles and point to each in real code.</span></li>
+    <li><span class="num">4</span><span>Apply <b>Open/Closed</b> and <b>Dependency Inversion</b> by injecting a policy.</span></li>
+    <li><span class="num">5</span><span>Read a full simulation where behavior changes by configuration, not edits.</span></li>
+  </ul>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 1 · 0:00</span>
+  <h2><code>@property</code> — attributes that think</h2>
+  <p>A property looks like a plain attribute from the outside (<code>plate.price</code>, no parentheses) but runs a method underneath. That lets an attribute be <em>computed</em> on the fly, <em>read-only</em>, or <em>validated</em> when set — without changing how callers use it.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    prices = {"red": 2.50, "blue": 3.50, "green": 4.50,
+              "yellow": 5.50, "gold": 7.50}
+
+    @property
+    def color(self):
+        return self._color
+
+    @color.setter
+    def color(self, value):                       # VALIDATED setter
+        if value not in type(self).prices:
+            raise ValueError(f"Unknown plate color {value!r}")
+        self._color = value
+
+    @property
+    def price(self):                              # COMPUTED, read-only
+        return type(self).prices[self._color]     # never stale; no setter</code></pre></div>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Attribute access routed through property methods">
+      <defs><marker id="pa" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#28506E"/></marker><marker id="pr" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#D6492F"/></marker></defs>
+      <g font-family="'JetBrains Mono',monospace" font-size="12.5">
+        <rect x="20" y="30" width="250" height="40" rx="9" fill="#14202a"/><text x="36" y="55" fill="#d6e2ea">plate.color = "rainbow"</text>
+        <rect x="20" y="150" width="250" height="40" rx="9" fill="#14202a"/><text x="36" y="175" fill="#d6e2ea">cost = plate.price</text>
+      </g>
+      <path d="M270 50 L 430 50" stroke="#28506E" stroke-width="1.8" fill="none" marker-end="url(#pa)"/>
+      <path d="M270 170 L 430 170" stroke="#D6492F" stroke-width="1.8" fill="none" marker-end="url(#pr)"/>
+      <rect x="435" y="26" width="300" height="56" rx="11" fill="#f1f6fa" stroke="#28506E" stroke-width="2"/>
+      <text x="585" y="48" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#28506E">setter runs</text>
+      <text x="585" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#B23A24">"rainbow" → ValueError ✗</text>
+      <rect x="435" y="142" width="300" height="56" rx="11" fill="#fff3ef" stroke="#D6492F" stroke-width="2"/>
+      <text x="585" y="164" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#D6492F">getter computes</text>
+      <text x="585" y="186" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">look up board → $ (no setter = read-only)</text>
+    </svg>
+    <figcaption>FIG 1 — From the caller's side it's just <code>plate.color</code> and <code>plate.price</code>. Underneath, the setter validates and the getter computes. A property with no setter is read-only.</figcaption>
+  </div></figure>
+
+  <div class="callout c-key"><span class="tag">◆ Key idea</span>
+    <p>Start with a plain attribute. The moment it needs to be <em>derived</em>, <em>guarded</em>, or <em>read-only</em>, promote it to a property — the public name doesn't change, so no caller breaks. That's why you don't reach for getters/setters on day one: properties let you add them later, invisibly.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 2 · 0:30</span>
+  <h2><code>@dataclass</code> — delete the boilerplate</h2>
+  <p>Lots of classes are mostly "hold these fields." Writing <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> by hand for them is tedious and error-prone. <code>@dataclass</code> generates all three from the field declarations.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Hand-written boilerplate versus a dataclass">
+      <text x="20" y="22" font-family="'JetBrains Mono',monospace" font-size="12" fill="#B23A24">by hand — lots of plumbing</text>
+      <rect x="20" y="32" width="330" height="160" rx="10" fill="#14202a"/>
+      <text x="34" y="56" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">class Money:</text>
+      <text x="34" y="74" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">  def __init__(self, amount, currency="$"):</text>
+      <text x="34" y="92" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">    self.amount = amount</text>
+      <text x="34" y="110" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">    self.currency = currency</text>
+      <text x="34" y="128" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">  def __repr__(self): ...</text>
+      <text x="34" y="146" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8fa6b3">  def __eq__(self, other): ...</text>
+      <text x="34" y="172" font-family="'JetBrains Mono',monospace" font-size="11" fill="#6b8190">  # repeated for every value class</text>
+      <text x="410" y="22" font-family="'JetBrains Mono',monospace" font-size="12" fill="#22513f">@dataclass — generated for you</text>
+      <rect x="410" y="32" width="330" height="160" rx="10" fill="#0e1820"/>
+      <text x="424" y="60" font-family="'JetBrains Mono',monospace" font-size="11.5" fill="#d6b3ff">@dataclass(frozen=True)</text>
+      <text x="424" y="80" font-family="'JetBrains Mono',monospace" font-size="11.5" fill="#ff8a6b">class Money:</text>
+      <text x="424" y="100" font-family="'JetBrains Mono',monospace" font-size="11.5" fill="#d6e2ea">    amount: float</text>
+      <text x="424" y="120" font-family="'JetBrains Mono',monospace" font-size="11.5" fill="#d6e2ea">    currency: str = "$"</text>
+      <text x="424" y="156" font-family="'JetBrains Mono',monospace" font-size="11" fill="#7fd1c2">    # __init__, __repr__, __eq__,</text>
+      <text x="424" y="174" font-family="'JetBrains Mono',monospace" font-size="11" fill="#7fd1c2">    # and immutability — all free</text>
+    </svg>
+    <figcaption>FIG 2 — Same value object, a fraction of the code. <code>frozen=True</code> also makes it immutable and hashable.</figcaption>
+  </div></figure>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/restaurant.py</span><span class="lang">python</span></div>
+<pre class="code"><code>from dataclasses import dataclass, field
+
+@dataclass
+class Order:
+    diner: str
+    plates: list = field(default_factory=list)   # a FRESH list per Order
+    def add(self, plate):
+        self.plates.append(plate)</code></pre></div>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ Day 1's trap, solved by the stdlib</span>
+    <p>Remember the mutable-class-attribute trap? Writing <code>plates: list = []</code> in a dataclass would share one list across instances — the same bug. The cure here is <code>field(default_factory=list)</code>, which calls <code>list()</code> afresh for each instance. Different syntax, identical lesson. Use <code>frozen=True</code> when a value should never change after creation (and gain hashability for free).</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 3 · 0:55</span>
+  <h2>SOLID, named — five principles for change</h2>
+  <p>SOLID is five guidelines that keep code easy to change. You've already been <em>doing</em> most of them this week; here they are with names, each pointing at our own code.</p>
+
+  <div class="grid2">
+    <div class="callout c-key" style="margin-top:.4em"><span class="tag">S · Single Responsibility</span><p style="margin:0">One reason to change. <code>Plate</code> handles plate-ness, <code>MenuItem</code> the food, <code>Belt</code> the sequence, <code>PricingPolicy</code> the pricing.</p></div>
+    <div class="callout c-try" style="margin-top:.4em"><span class="tag">O · Open/Closed</span><p style="margin:0">Open to extension, closed to modification. Add <code>HappyHourPricing</code> as a new class; never edit <code>StandardPricing</code>.</p></div>
+    <div class="callout c-vocab" style="margin-top:.4em"><span class="tag">L · Liskov Substitution</span><p style="margin:0">Subtypes stand in for their base. Any <code>MenuItem</code> subclass — or any <code>PricingPolicy</code> — works wherever the base is expected.</p></div>
+    <div class="callout c-stephen" style="margin-top:.4em"><span class="tag">I · Interface Segregation</span><p style="margin:0">Keep interfaces small and focused. <code>PricingPolicy</code> asks for one method, <code>price_for()</code> — no fat, unused requirements.</p></div>
+    <div class="callout c-gotcha" style="margin-top:.4em; grid-column:1/-1"><span class="tag">D · Dependency Inversion</span><p style="margin:0">Depend on abstractions, not concretions. <code>Restaurant</code> holds a <code>PricingPolicy</code> (the abstract type) and we <em>inject</em> the concrete one — the high-level restaurant never names a specific pricing scheme.</p></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 4 · 1:15 · the two that pay off most</span>
+  <h2>Open/Closed + Dependency Inversion, in depth</h2>
+  <p>These two travel together. We define an abstraction — <code>PricingPolicy</code> — and make the <code>Restaurant</code> depend on it rather than on any concrete scheme. New schemes arrive as new classes; the restaurant is never touched.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/pricing.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class PricingPolicy(ABC):
+    @abstractmethod
+    def price_for(self, plate, hour): ...      # the abstraction
+
+class StandardPricing(PricingPolicy):
+    def price_for(self, plate, hour):
+        return plate.price
+
+class HappyHourPricing(PricingPolicy):         # added WITHOUT editing the above
+    def __init__(self, happy_hour=None):
+        self.happy_hour = happy_hour or HappyHour()
+    def price_for(self, plate, hour):
+        hh = self.happy_hour
+        if hour &gt;= hh.start_hour and plate.color != "gold":
+            return round(plate.price * (1 - hh.discount), 2)
+        return plate.price</code></pre></div>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/restaurant.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Restaurant:
+    def __init__(self, name, belt=None, pricing=None):
+        self.pricing = pricing or StandardPricing()   # injected dependency
+    def charge(self, plate, hour):
+        return self.pricing.price_for(plate, hour)     # asks the abstraction</code></pre></div>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 240" role="img" aria-label="Restaurant depends on the abstract PricingPolicy, concretes plug in">
+      <defs><marker id="di" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#46585F"/></marker></defs>
+      <rect x="40" y="90" width="200" height="60" rx="12" fill="#1B2A33"/><text x="140" y="118" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#fff">Restaurant</text><text x="140" y="138" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#9aa6ab">high-level</text>
+      <path d="M240 120 L 350 120" stroke="#46585F" stroke-width="2" fill="none" marker-end="url(#di)"/>
+      <text x="295" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#46585F">depends on</text>
+      <rect x="350" y="86" width="220" height="68" rx="12" fill="#fff" stroke="#28506E" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="460" y="112" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="600" font-size="15" fill="#28506E">PricingPolicy</text>
+      <text x="460" y="134" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#46585F">abstract · price_for()</text>
+      <defs><marker id="di2" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2F6B57"/></marker></defs>
+      <g stroke="#2F6B57" stroke-width="1.6" fill="none" marker-end="url(#di2)">
+        <path d="M620 60 C 560 70, 520 86, 500 88"/>
+        <path d="M620 120 L 575 120"/>
+        <path d="M620 180 C 560 170, 520 154, 500 152"/>
+      </g>
+      <g font-family="'JetBrains Mono',monospace" font-size="11">
+        <rect x="620" y="44" width="120" height="32" rx="8" fill="#eef6f1" stroke="#2F6B57"/><text x="680" y="65" text-anchor="middle" fill="#22513f">Standard</text>
+        <rect x="620" y="104" width="120" height="32" rx="8" fill="#eef6f1" stroke="#2F6B57"/><text x="680" y="125" text-anchor="middle" fill="#22513f">HappyHour</text>
+        <rect x="620" y="164" width="120" height="32" rx="8" fill="#fff9ec" stroke="#C8922B" stroke-dasharray="4 3"/><text x="680" y="185" text-anchor="middle" fill="#9a6b12">Loyalty (new!)</text>
+      </g>
+      <text x="380" y="226" font-family="'JetBrains Mono',monospace" font-size="11" fill="#9a6b12">add a 4th policy → nothing else changes</text>
+    </svg>
+    <figcaption>FIG 3 — The restaurant points at the abstraction; concrete policies plug into it. A new <code>LoyaltyPricing</code> drops in without touching <code>Restaurant</code> or the other policies.</figcaption>
+  </div></figure>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 5 · 1:40 · the payoff</span>
+  <h2>The full simulator — happy hour at 4pm</h2>
+  <p>Everything assembles into a service. The belt cycles, two diners take plates as the clock advances in 20-minute ticks, and the instant the clock reaches 16:00 the injected <code>HappyHourPricing</code> starts discounting every non-gold plate — no branch in the loop, just the policy quietly changing its answer.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">simulate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>restaurant = Restaurant("Belt &amp; Road Sushi", belt=belt,
+                        pricing=HappyHourPricing(HappyHour(start_hour=16, discount=0.20)))
+# ... each tick ...
+charge = restaurant.charge(plate, hour)   # the policy decides; the loop doesn't care
+diner.take(plate, charge)</code></pre></div>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal · python simulate.py</span><span class="lang">output</span></div>
+<pre class="code out"><code>  15:20  Aiko  takes Salmon Nigiri      board $2.50 → pays $2.50
+  15:40  Ben   takes Tuna Roll          board $3.50 → pays $3.50
+  🌆 16:00 — HAPPY HOUR begins: 20% off all non-gold plates!
+  16:00  Aiko  takes Eel Nigiri         board $5.50 → pays $4.40  (-$1.10)
+  16:20  Ben   takes Mochi              board $4.50 → pays $3.60  (-$0.90)
+  16:40  Aiko  takes Toro Nigiri        board $7.50 → pays $7.50
+  17:00  Ben   takes Salmon Nigiri      board $2.50 → pays $2.00  (-$0.50)
+  Total takings: $30.70</code></pre></div>
+
+  <div class="callout c-try"><span class="tag">▶ Run it</span>
+    <p><code>cd code/day4 &amp;&amp; python simulate.py</code>. Then change one line — swap <code>HappyHourPricing(...)</code> for <code>StandardPricing()</code> — and rerun. The whole service reprices and not a single other line changes. That's Open/Closed and Dependency Inversion earning their keep.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Recap · 1:55</span>
+  <h2>What you built today</h2>
+  <div class="snap">
+    <h3>🍣 The codebase, end of Day 4</h3>
+    <ul>
+      <li><code>sushi/plate.py</code> — <code>price</code> is now a computed read-only property; <code>color</code> has a validated setter</li>
+      <li><code>sushi/pricing.py</code> — <code>PricingPolicy</code> (ABC) + <code>StandardPricing</code> + <code>HappyHourPricing</code>, with a <code>frozen</code> <code>HappyHour</code> config</li>
+      <li><code>sushi/restaurant.py</code> — a <code>@dataclass Order</code>, plus a <code>Restaurant</code> with an injected pricing policy</li>
+      <li><code>simulate.py</code> — a full service with happy hour flipping at 4pm</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">Run it: <code>cd code/day4 &amp;&amp; python simulate.py</code></p>
+  </div>
+  <div class="grid2">
+    <div class="callout c-key" style="margin-top:.6em"><span class="tag">◆ The five things to keep</span>
+      <p style="margin:0">① a property is a smart attribute — computed, read-only, or validated · ② promote to a property later without breaking callers · ③ <code>@dataclass</code> writes <code>__init__</code>/<code>__repr__</code>/<code>__eq__</code>; use <code>default_factory</code> &amp; <code>frozen</code> · ④ SOLID = five names for keeping change cheap · ⑤ inject an abstraction (DIP) so new behavior is a new class (Open/Closed).</p>
+    </div>
+    <div class="callout c-stephen" style="margin-top:.6em"><span class="tag">▣ Where we're heading</span>
+      <p style="margin:0"><b>Day 5 — Q&amp;A and Recap.</b> A single map of the whole week, the questions everyone asks, how to carry these patterns into your own projects, a printable cheat sheet — and a bonus <code>python-oop</code> SKILL.md so an AI assistant codes in this style with you.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Practice</span>
+  <h2>Exercises</h2>
+  <p class="lead">In <code>exercises/day4_exercises.py</code>. Solutions in the Appendix and <code>exercises/solutions.py</code>.</p>
+  <div class="ex"><div class="h"><span class="lvl warm">Warm-up</span> 1 · Price tracks color</div><p>Make a plate, read <code>.price</code>, change <code>.color</code>, read <code>.price</code> again. Confirm it updates with no manual step.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 2 · Two property rules</div><p>Try to set <code>.price</code> directly, and to set an unknown <code>.color</code>. Catch both errors and, in a comment, say which property feature each demonstrates.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 3 · A computed flag</div><p>Add a read-only property <code>Plate.has_extras</code> returning <code>True</code>/<code>False</code>.</p></div>
+  <div class="ex"><div class="h"><span class="lvl chal">Challenge</span> 4 · A new policy (Open/Closed)</div><p>Write <code>LoyaltyPricing</code> giving a flat 10% off, regardless of hour — <em>without editing</em> the other policies.</p></div>
+  <div class="ex"><div class="h"><span class="lvl chal">Challenge</span> 5 · Dataclasses</div><p>Build a <code>@dataclass Receipt</code> with <code>lines</code> via <code>default_factory</code>, and a <code>frozen=True</code> <code>Money</code> value object; give <code>Receipt</code> a <code>.total()</code>.</p></div>
+  <div class="ex"><div class="h"><span class="lvl think">Judgement</span> 6 · Name the principle</div><p>For each, name the SOLID principle most at play: (a) injecting a <code>PricingPolicy</code>; (b) adding <code>LoyaltyPricing</code> without edits; (c) any <code>MenuItem</code> subclass being usable as a <code>MenuItem</code>; (d) <code>PricingPolicy</code> exposing only <code>price_for()</code>.</p></div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Reference</span>
+  <h2>Chapter vocabulary</h2>
+  <div class="vocab">
+    <div class="vc"><div class="term"><code>@property</code></div><div class="def">Turns a method into a read-only attribute accessed without parentheses. Often computed from other state.</div></div>
+    <div class="vc"><div class="term">setter</div><div class="pron">@x.setter</div><div class="def">A companion method that runs on assignment, letting you validate or transform the value before storing it.</div></div>
+    <div class="vc"><div class="term">read-only property</div><div class="def">A property with a getter but no setter; assigning to it raises <code>AttributeError</code>.</div></div>
+    <div class="vc"><div class="term"><code>@dataclass</code></div><div class="def">A decorator that auto-generates <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> from declared fields.</div></div>
+    <div class="vc"><div class="term"><code>field(default_factory=…)</code></div><div class="def">Gives each instance a fresh mutable default (e.g. a new list), avoiding the shared-default trap.</div></div>
+    <div class="vc"><div class="term"><code>frozen=True</code></div><div class="def">Makes a dataclass immutable (and hashable). Assigning to a field after creation raises an error.</div></div>
+    <div class="vc"><div class="term">SOLID</div><div class="def">Five design principles: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.</div></div>
+    <div class="vc"><div class="term">Open/Closed</div><div class="def">Add new behavior by writing new code (a new class), not by editing tested existing code.</div></div>
+    <div class="vc"><div class="term">Dependency Inversion</div><div class="def">High-level code depends on an abstraction; the concrete implementation is injected from outside.</div></div>
+    <div class="vc"><div class="term">dependency injection</div><div class="def">Passing a collaborator in (e.g. a <code>PricingPolicy</code>) rather than constructing it inside.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Check yourself</span>
+  <h2>Quiz</h2>
+  <p class="lead">Tap an answer to reveal the explanation.</p>
+  <div class="quiz" id="quiz">
+    <div class="q" data-correct="2"><div class="qh">1. <code>plate.price</code> is a <code>@property</code> with a getter and no setter. Assigning <code>plate.price = 1</code>…</div>
+      <button class="opt">silently works</button><button class="opt">creates a new attribute</button><button class="opt">raises <code>AttributeError</code> (read-only)</button><button class="opt">changes the color</button>
+      <div class="fb"><b>Read-only.</b> No setter means assignment is rejected.</div></div>
+    <div class="q" data-correct="1"><div class="qh">2. Why make <code>price</code> computed instead of stored?</div>
+      <button class="opt">It's faster</button><button class="opt">It can never go stale — it always reflects the current color</button><button class="opt">It uses less memory always</button><button class="opt">Properties are mandatory</button>
+      <div class="fb"><b>Never stale.</b> Deriving it from the color means changing the color updates the price automatically.</div></div>
+    <div class="q" data-correct="3"><div class="qh">3. In a dataclass, the right way to default a list field is…</div>
+      <button class="opt"><code>plates = []</code></button><button class="opt"><code>plates: list = []</code></button><button class="opt"><code>plates: list = list</code></button><button class="opt"><code>plates: list = field(default_factory=list)</code></button>
+      <div class="fb"><b><code>default_factory=list</code>.</b> A bare <code>[]</code> would be shared across instances — the Day 1 trap.</div></div>
+    <div class="q" data-correct="0"><div class="qh">4. Adding <code>HappyHourPricing</code> as a new class without editing <code>StandardPricing</code> is…</div>
+      <button class="opt">Open/Closed</button><button class="opt">Liskov Substitution</button><button class="opt">Interface Segregation</button><button class="opt">Single Responsibility</button>
+      <div class="fb"><b>Open/Closed.</b> Open to extension (new class), closed to modification (old class untouched).</div></div>
+    <div class="q" data-correct="2"><div class="qh">5. <code>Restaurant</code> holding a <code>PricingPolicy</code> and having it injected is…</div>
+      <button class="opt">Interface Segregation</button><button class="opt">Single Responsibility</button><button class="opt">Dependency Inversion</button><button class="opt">polymorphism only</button>
+      <div class="fb"><b>Dependency Inversion.</b> The high-level class depends on the abstraction, not a concrete policy.</div></div>
+    <div class="q" data-correct="1"><div class="qh">6. <code>frozen=True</code> on a dataclass means…</div>
+      <button class="opt">it can't be created</button><button class="opt">its fields can't be changed after creation (and it's hashable)</button><button class="opt">it has no <code>__repr__</code></button><button class="opt">it's abstract</button>
+      <div class="fb"><b>Immutable.</b> Assignment after creation raises an error; immutability also makes it hashable.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal" id="appendix">
+  <span class="secnum">Appendix</span>
+  <h2>Answer keys</h2>
+  <details class="appx"><summary>Exercise answer key (1–6)</summary><div class="body akey">
+    <h4>2 · Two property rules</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>p = Plate.nigiri("Salmon", "red")
+try: p.price = 1.0          # read-only property (no setter)
+except AttributeError: print("read-only")
+try: p.color = "rainbow"    # validated setter
+except ValueError: print("validated")</code></pre></div>
+    <h4>3 · Computed flag</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>@property
+def has_extras(self):
+    return len(self.extras) &gt; 0</code></pre></div>
+    <h4>4 · A new policy (Open/Closed)</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>class LoyaltyPricing(PricingPolicy):
+    def __init__(self, discount=0.10):
+        self.discount = discount
+    def price_for(self, plate, hour):
+        return round(plate.price * (1 - self.discount), 2)
+# StandardPricing and HappyHourPricing were not touched.</code></pre></div>
+    <h4>5 · Dataclasses</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>@dataclass(frozen=True)
+class Money:
+    amount: float
+    currency: str = "$"
+
+@dataclass
+class Receipt:
+    diner: str
+    lines: list = field(default_factory=list)
+    def total(self):
+        return Money(sum(m.amount for m in self.lines))</code></pre></div>
+    <h4>6 · Name the principle</h4>
+    <p>(a) Dependency Inversion. (b) Open/Closed. (c) Liskov Substitution. (d) Interface Segregation.</p>
+  </div></details>
+  <details class="appx"><summary>Quiz answer key (1–6)</summary><div class="body akey">
+    <p><b>1.</b> raises <code>AttributeError</code> (read-only). <b>2.</b> it can never go stale. <b>3.</b> <code>field(default_factory=list)</code>. <b>4.</b> Open/Closed. <b>5.</b> Dependency Inversion. <b>6.</b> immutable &amp; hashable.</p>
+  </div></details>
+</section>
+
+</main>
+
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next"><span class="arrow">→</span>
+      <div><b>Next: Day 5 — Q&amp;A and Recap.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem">The whole week on one map, the questions everyone asks, how to carry these patterns into your own code, a printable cheat sheet, and a bonus <code>python-oop</code> SKILL.md.</span></div>
+    </div>
+    <p class="fineprint"><b>About this course.</b> A self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python"</em> (Real Python), rebuilt around a sushi-conveyor simulator with the same 2-hours-per-day, Monday–Friday shape and the "store data, do stuff; let the code ask for each concept" approach from <em>The Python Coding Stack</em>. For personal study; all credit for the original curriculum belongs to Stephen Gruppetta and Real Python.</p>
+    <p class="fineprint">🍣 Day 4 of 5 · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 · From Scribbles to Objects — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Day 1 / 5</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">寿司</div>
+  <div class="wrap">
+    <div class="kicker">Monday · Session 1 · 2 hours</div>
+    <h1>From Scribbles<br>to Objects</h1>
+    <div class="sub">Classes &amp; Instances</div>
+    <p class="promise">By the end of today you'll have written your first real classes — and, more importantly, you'll know <em>when to reach for one instead of a dict</em>. We start a sushi-conveyor restaurant simulator that grows a little every day this week.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>Build: the <b>Plate</b> class</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>Python <b>3.12+</b></span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>Code-along, self-paced</span>
+    </div>
+
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 220" role="img" aria-label="A conveyor belt of color-coded sushi plates">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/>
+            </linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/>
+            </linearGradient>
+          </defs>
+          <rect width="880" height="220" fill="url(#sky)"/>
+          <!-- belt -->
+          <rect x="0" y="150" width="880" height="44" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2">
+            <line x1="20" y1="194" x2="20" y2="208"/><line x1="120" y1="194" x2="120" y2="208"/>
+            <line x1="220" y1="194" x2="220" y2="208"/><line x1="320" y1="194" x2="320" y2="208"/>
+            <line x1="420" y1="194" x2="420" y2="208"/><line x1="520" y1="194" x2="520" y2="208"/>
+            <line x1="620" y1="194" x2="620" y2="208"/><line x1="720" y1="194" x2="720" y2="208"/>
+            <line x1="820" y1="194" x2="820" y2="208"/><line x1="860" y1="194" x2="860" y2="208"/>
+          </g>
+          <!-- moving plates -->
+          <g id="plates">
+            <g class="plate" transform="translate(120,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#D6492F"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><ellipse cx="-8" cy="-9" rx="13" ry="6" fill="#e7795a"/><ellipse cx="12" cy="-7" rx="10" ry="5" fill="#222"/></g>
+            <g class="plate" transform="translate(330,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#28506E"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><circle cx="-6" cy="-8" r="8" fill="#c0463a"/><circle cx="12" cy="-8" r="7" fill="#2f6b57"/></g>
+            <g class="plate" transform="translate(540,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#2F6B57"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><rect x="-16" y="-13" width="30" height="9" rx="2" fill="#f2c75b"/></g>
+            <g class="plate" transform="translate(750,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#C8922B"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#2b2b2b"/><ellipse cx="0" cy="-9" rx="20" ry="7" fill="#e9943f"/></g>
+          </g>
+          <text x="22" y="34" font-family="'JetBrains Mono',monospace" font-size="13" fill="#9aa6ab" letter-spacing="1">kaiten-zushi · the color of the plate is the price</text>
+        </svg>
+      </div>
+      <div class="beltcap">回転寿司 &nbsp;— a plate's color decides its price. That one rule becomes our first class.</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ BEFORE YOU START ============ -->
+<section class="reveal">
+  <span class="secnum">Before you start</span>
+  <h2>Setup &amp; how today works</h2>
+  <p class="lead">This is the self-paced version of a live 2-hour session. Read it like a code-along: keep an editor open, type the code yourself, and run it as you go. Reading code is not the same as writing it — the whole point of today is the muscle memory.</p>
+  <div class="grid2">
+    <div class="callout c-try" style="margin-top:1em">
+      <span class="tag">✔ You should already know</span>
+      <p style="margin:0">Functions, lists &amp; dictionaries, for-loops, and running a <code>.py</code> file from the terminal. No prior OOP needed — that's what this week is for.</p>
+    </div>
+    <div class="callout c-key" style="margin-top:1em">
+      <span class="tag">⚙ You need</span>
+      <p style="margin:0">Python <b>3.12+</b>, any editor (VS Code, PyCharm, Vim…), and the <code>code/day1/</code> folder that ships with this lesson. That's the whole setup.</p>
+    </div>
+  </div>
+  <div class="callout c-stephen">
+    <span class="tag">▣ How to read along</span>
+    <p>Open <code>code/day1/</code> in your editor. The finished version of everything we build today lives in <code>sushi/plate.py</code>, and <code>demo_day1.py</code> runs it. But don't skip ahead — build it line by line with me, and let each feature arrive only when the code actually asks for it. That's the spine of this whole course.</p>
+  </div>
+</section>
+
+<!-- ============ TODAY'S PLAN ============ -->
+<section class="reveal">
+  <span class="secnum">Today's 2 hours</span>
+  <h2>The plan</h2>
+  <div class="timeline">
+    <div class="tl"><span class="t">0:00–0:20</span><span class="d"><b>Feel the strain.</b> Model a plate with loose variables, then a dict. Watch it get fragile.</span></div>
+    <div class="tl"><span class="t">0:20–0:50</span><span class="d"><b>Your first class.</b> <code>class Plate</code>, <code>__init__</code>, and the mystery of <code>self</code>.</span></div>
+    <div class="tl"><span class="t">0:50–1:10</span><span class="d"><b>Instances.</b> Build many plates; each owns its own data.</span></div>
+    <div class="tl"><span class="t">1:10–1:30</span><span class="d"><b>Class vs instance attributes</b> — and the mutable-attribute trap that bites everyone once.</span></div>
+    <div class="tl"><span class="t">1:30–1:50</span><span class="d"><b>A useful <code>__repr__</code></b>, then the big question: when does a class earn its keep?</span></div>
+    <div class="tl"><span class="t">1:50–2:00</span><span class="d"><b>Recap + exercises</b> to lock it in.</span></div>
+  </div>
+</section>
+
+<!-- ============ OBJECTIVES ============ -->
+<section class="reveal">
+  <span class="secnum">Learning objectives</span>
+  <h2>What you'll be able to do</h2>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Define a class and create instances with <code>__init__</code> and <code>self</code>.</span></li>
+    <li><span class="num">2</span><span>Explain where state lives: <b>class attributes</b> vs <b>instance attributes</b>.</span></li>
+    <li><span class="num">3</span><span>Recognise and avoid the <b>mutable-class-attribute trap</b> before it bites your real code.</span></li>
+    <li><span class="num">4</span><span>Write a useful <code>__repr__</code> so your objects describe themselves.</span></li>
+    <li><span class="num">5</span><span>Decide <b>when a class earns its keep</b> instead of a dictionary.</span></li>
+  </ul>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 0 — MINDSET ============ -->
+<section class="reveal">
+  <span class="secnum">The one-line mindset</span>
+  <h2>You store data, and you do stuff with data</h2>
+  <p>Almost every program does two things: it <b>stores data</b>, and it <b>does stuff with that data</b>. You've been doing both for ages — a list holds the data, a function does the stuff.</p>
+  <p>Object-oriented programming makes one move. It takes those two jobs — the storing and the doing — and bundles them into a single unit. That unit is the <b>object</b>. That's it. That's the whole idea. Everything else today is mechanics in service of that one move.</p>
+  <div class="callout c-key">
+    <span class="tag">◆ Key idea</span>
+    <p>An <b>object</b> bundles <em>data</em> (what it knows) and <em>behavior</em> (what it can do) into one self-contained thing. A <b>class</b> is the blueprint you stamp objects out of.</p>
+  </div>
+  <p>We'll feel this physically. A real sushi plate <em>knows</em> things (its item, its color, its price) and there are things it <em>does</em> (it gets extras added, it can describe itself). Right now that plate is scattered across loose variables. Let's watch it strain, and then bundle it.</p>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 1 — THE STRAIN ============ -->
+<section class="reveal">
+  <span class="secnum">Section 1 · 0:00</span>
+  <h2>The strain: scribbles, then a fragile dict</h2>
+  <p>A plate needs an item, a color, and a price. Here's the first thing anyone reaches for — a few variables:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">scribbles.py</span><span class="lang">python</span></div>
+<pre class="code"><code>item = "Salmon Nigiri"
+color = "red"
+price = 2.50
+
+# A second plate? Now everything needs a number stuck on the end...
+item2 = "Sea Urchin Gunkan"
+color2 = "gold"
+price2 = 7.50</code></pre>
+  </div>
+
+  <p>You can already feel it. By the third plate you're inventing <code>item3</code>, <code>color3</code>, and praying you never mismatch a color with the wrong price. The computer has <em>no idea</em> these variables belong together. You're holding the relationship in your head.</p>
+
+  <p>So you reach for the tool that groups related data — a dictionary:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">dict_version.py</span><span class="lang">python</span></div>
+<pre class="code"><code>plate = {"item": "Salmon Nigiri", "color": "red", "price": 2.50}
+
+belt = [
+    {"item": "Salmon Nigiri", "color": "red", "price": 2.50},
+    {"item": "Tuna Roll", "color": "blue", "price": 3.50},
+    {"item": "Sea Urchin Gunkan", "color": "gold", "price": 7.50},
+]
+
+# The bill is just a sum over the belt:
+total = sum(p["price"] for p in belt)
+print(f"Bill: ${total:.2f}")</code></pre>
+  </div>
+
+  <p>Better! Now the program <em>knows</em> which values belong together — they live in one dict. This is real progress, and for plenty of programs a dict is exactly the right call. But three cracks are already showing.</p>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Loose variables versus a bundled object">
+        <!-- left: scattered -->
+        <text x="20" y="28" font-family="'JetBrains Mono',monospace" font-size="13" fill="#7E8B8F">Scattered &amp; fragile</text>
+        <g font-family="'JetBrains Mono',monospace" font-size="13" fill="#1B2A33">
+          <rect x="20" y="44" width="150" height="34" rx="7" fill="#fff" stroke="#D6492F" stroke-dasharray="4 3"/><text x="34" y="65">item = "Salmon"</text>
+          <rect x="40" y="92" width="150" height="34" rx="7" fill="#fff" stroke="#D6492F" stroke-dasharray="4 3"/><text x="54" y="113">color = "red"</text>
+          <rect x="14" y="140" width="150" height="34" rx="7" fill="#fff" stroke="#D6492F" stroke-dasharray="4 3"/><text x="28" y="161">price = 2.50</text>
+          <rect x="46" y="188" width="160" height="34" rx="7" fill="#fff" stroke="#D6492F" stroke-dasharray="4 3"/><text x="60" y="209">extras = ??? </text>
+        </g>
+        <text x="20" y="244" font-family="'JetBrains Mono',monospace" font-size="11" fill="#B23A24">the link lives only in your head</text>
+        <!-- arrow -->
+        <g stroke="#2F6B57" stroke-width="2.5" fill="none"><path d="M300 130 H 380" marker-end="url(#ar)"/></g>
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2F6B57"/></marker></defs>
+        <!-- right: bundled -->
+        <text x="430" y="28" font-family="'JetBrains Mono',monospace" font-size="13" fill="#2F6B57">Bundled into one unit</text>
+        <rect x="430" y="44" width="300" height="178" rx="14" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+        <ellipse cx="580" cy="78" rx="44" ry="12" fill="#D6492F"/><ellipse cx="580" cy="74" rx="30" ry="7" fill="#e8e1d2"/>
+        <text x="580" y="60" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#1B2A33">a Plate</text>
+        <g font-family="'JetBrains Mono',monospace" font-size="13" fill="#1B2A33">
+          <text x="452" y="118">.item   = "Salmon"</text>
+          <text x="452" y="144">.color = "red"</text>
+          <text x="452" y="170">.price  = 2.50</text>
+          <text x="452" y="196">.extras = []</text>
+        </g>
+      </svg>
+      <figcaption>FIG 1 — Four loose variables vs. one self-contained plate. The class on the right keeps the link the dict only implied — and gives it a name.</figcaption>
+    </div>
+  </figure>
+
+  <div class="callout c-gotcha">
+    <span class="tag">⚠ Where the dict strains</span>
+    <p><b>1. Typos are silent.</b> <code>plate["color"]</code> (US spelling) doesn't error — it just blows up later with a <code>KeyError</code> far from the cause.<br>
+    <b>2. Nothing guarantees shape.</b> Nothing stops a plate dict from missing <code>"price"</code>, or from carrying a stray key.<br>
+    <b>3. The behavior lives elsewhere.</b> "Add an extra", "work out the price from the color" — that's <em>stuff you do with the data</em>, and it ends up in loose functions scattered away from the data they touch.</p>
+  </div>
+  <p>Each of those cracks is a class asking to be born. So let's reach for one — not because a slide told us to, but because the code in front of us is straining.</p>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 2 — FIRST CLASS ============ -->
+<section class="reveal">
+  <span class="secnum">Section 2 · 0:20</span>
+  <h2>Your first class — and the mystery of <code>self</code></h2>
+  <p>A class starts as an empty shell. This already runs:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    ...
+
+a_plate = Plate()   # an *instance* of the class</code></pre>
+  </div>
+
+  <p>Two new words already. <code>Plate</code> (capitalized, by strong convention) is the <b>class</b> — the blueprint. <code>Plate()</code> — note the parentheses — stamps out an <b>instance</b>, an actual object. There's one <code>Plate</code>, but you can make as many <code>Plate()</code> objects as you like.</p>
+
+  <p>Now we want each plate to carry its own data. When Python builds an instance, it calls a special method to <em>initialize</em> it. You don't choose its name — it must be <code>__init__</code> (two underscores each side, said "dunder init"):</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    def __init__(self):
+        self.item = ""
+        self.color = ""
+
+a_plate = Plate("Salmon Nigiri", "red")   # ...this will error. Why?</code></pre>
+  </div>
+
+  <p>Run that and Python complains:</p>
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal</span><span class="lang">output</span></div>
+<pre class="code out"><code>TypeError: Plate.__init__() takes 1 positional
+    argument but 3 were given</code></pre>
+  </div>
+
+  <p>Wait — <em>3</em>? You only passed two strings. Here's the single most important sentence in OOP:</p>
+
+  <div class="callout c-key">
+    <span class="tag">◆ Key idea — the <code>self</code> hand-off</span>
+    <p>When you call a method on an object, <b>Python automatically passes the object itself as the first argument.</b> So <code>Plate("Salmon Nigiri", "red")</code> really calls <code>__init__</code> with <em>three</em> things: the brand-new plate, then your two strings. The first parameter catches that object. We always name it <code>self</code>.</p>
+  </div>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 780 280" role="img" aria-label="How self is passed to __init__">
+        <defs><marker id="ar2" markerWidth="11" markerHeight="11" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#28506E"/></marker>
+          <marker id="ar3" markerWidth="11" markerHeight="11" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#D6492F"/></marker></defs>
+        <text x="20" y="30" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1B2A33">You write:</text>
+        <rect x="20" y="44" width="430" height="40" rx="9" fill="#14202a"/>
+        <text x="38" y="70" font-family="'JetBrains Mono',monospace" font-size="15" fill="#d6e2ea">salmon = Plate(<tspan fill="#e6b07a">"Salmon Nigiri"</tspan>, <tspan fill="#e6b07a">"red"</tspan>)</text>
+
+        <text x="20" y="128" font-family="'JetBrains Mono',monospace" font-size="14" fill="#1B2A33">Python runs, behind the scenes:</text>
+        <rect x="20" y="142" width="170" height="46" rx="9" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+        <text x="105" y="164" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#2F6B57">1 · make a blank</text>
+        <text x="105" y="180" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#2F6B57">Plate object</text>
+
+        <rect x="230" y="142" width="530" height="100" rx="11" fill="#0e1820"/>
+        <text x="250" y="168" font-family="'JetBrains Mono',monospace" font-size="13" fill="#9aa6ab">2 · call __init__ with THREE arguments:</text>
+        <text x="250" y="200" font-family="'JetBrains Mono',monospace" font-size="15" fill="#d6e2ea">__init__(<tspan fill="#79c0ff">self</tspan>, item, color)</text>
+        <!-- arrows mapping -->
+        <path d="M150 84 C 150 120, 300 120, 305 196" stroke="#D6492F" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+        <text x="250" y="226" font-family="'JetBrains Mono',monospace" font-size="11.5" fill="#7fd1c2">self ← the new plate · item ← "Salmon Nigiri" · color ← "red"</text>
+        <text x="300" y="120" font-family="'JetBrains Mono',monospace" font-size="11" fill="#B23A24">the object slips in first</text>
+      </svg>
+      <figcaption>FIG 2 — The <code>self</code> hand-off. The object is passed in automatically as the first argument, which is why <code>__init__</code> needs a <code>self</code> parameter to catch it.</figcaption>
+    </div>
+  </figure>
+
+  <p>So we add the missing parameters and <em>store</em> them on <code>self</code>. Assigning to <code>self.item</code> attaches the value to <em>this</em> plate:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    def __init__(self, item, color):
+        self.item = item        # attach `item` to THIS plate
+        self.color = color    # attach `color` to THIS plate
+
+salmon = Plate("Salmon Nigiri", "red")
+print(salmon.item)             # Salmon Nigiri
+print(salmon.color)           # red</code></pre>
+  </div>
+
+  <div class="callout c-stephen">
+    <span class="tag">▣ Stephen's note on the leading dot</span>
+    <p>Throughout this course I write attribute and method names with a leading dot — <code>.item</code>, <code>.color</code>, <code>.add_extra()</code>. That dot is a little reminder that these things don't float free: they're always reached <em>through an object</em>, like <code>salmon.item</code>. The dot is the object saying "mine".</p>
+  </div>
+
+  <div class="callout c-gotcha">
+    <span class="tag">⚠ Gotcha — <code>self</code> isn't magic</span>
+    <p>You could legally name that first parameter <code>banana</code> and it would still work — Python passes the object to whatever the first parameter is called. But <em>everyone</em> names it <code>self</code>, and breaking that convention will make every other Python programmer wince. Use <code>self</code>.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 3 — INSTANCES ============ -->
+<section class="reveal">
+  <span class="secnum">Section 3 · 0:50</span>
+  <h2>Many instances, each with its own data</h2>
+  <p>The payoff: one blueprint, many independent objects. Each carries its own state.</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">repl</span><span class="lang">python</span></div>
+<pre class="code"><code>salmon = Plate("Salmon Nigiri", "red")
+uni = Plate("Sea Urchin Gunkan", "gold")
+
+print(salmon.item, "/", salmon.color)   # Salmon Nigiri / red
+print(uni.item, "/", uni.color)         # Sea Urchin Gunkan / gold</code></pre>
+  </div>
+
+  <p>Change one and the other is untouched — they're genuinely separate objects, each with its own <code>.item</code> and <code>.color</code>. The class is the cookie cutter; the instances are the cookies.</p>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 760 290" role="img" aria-label="One class, three independent instances">
+        <rect x="280" y="14" width="200" height="58" rx="12" fill="#1B2A33"/>
+        <text x="380" y="40" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#fff">class Plate</text>
+        <text x="380" y="60" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#9aa6ab">the blueprint</text>
+        <defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#7E8B8F"/></marker></defs>
+        <g stroke="#7E8B8F" stroke-width="1.6" fill="none" marker-end="url(#ar4)">
+          <path d="M340 72 C 300 110, 180 110, 130 150"/>
+          <path d="M380 72 L 380 150"/>
+          <path d="M420 72 C 460 110, 580 110, 630 150"/>
+        </g>
+        <!-- instance cards -->
+        <g font-family="'JetBrains Mono',monospace" font-size="12">
+          <rect x="40" y="152" width="190" height="118" rx="12" fill="#fff" stroke="#D6492F" stroke-width="2"/>
+          <ellipse cx="135" cy="176" rx="34" ry="9" fill="#D6492F"/>
+          <text x="135" y="206" text-anchor="middle" fill="#1B2A33">salmon</text>
+          <text x="58" y="230" fill="#46585F">.item = "Salmon"</text>
+          <text x="58" y="250" fill="#46585F">.color = "red"</text>
+
+          <rect x="285" y="152" width="190" height="118" rx="12" fill="#fff" stroke="#28506E" stroke-width="2"/>
+          <ellipse cx="380" cy="176" rx="34" ry="9" fill="#28506E"/>
+          <text x="380" y="206" text-anchor="middle" fill="#1B2A33">tuna</text>
+          <text x="303" y="230" fill="#46585F">.item = "Tuna Roll"</text>
+          <text x="303" y="250" fill="#46585F">.color = "blue"</text>
+
+          <rect x="530" y="152" width="190" height="118" rx="12" fill="#fff" stroke="#C8922B" stroke-width="2"/>
+          <ellipse cx="625" cy="176" rx="34" ry="9" fill="#C8922B"/>
+          <text x="625" y="206" text-anchor="middle" fill="#1B2A33">uni</text>
+          <text x="548" y="230" fill="#46585F">.item = "Sea Urchin"</text>
+          <text x="548" y="250" fill="#46585F">.color = "gold"</text>
+        </g>
+      </svg>
+      <figcaption>FIG 3 — One class, three instances. Each instance has its <em>own</em> copy of the instance attributes.</figcaption>
+    </div>
+  </figure>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 4 — CLASS ATTRIBUTES ============ -->
+<section class="reveal">
+  <span class="secnum">Section 4 · 1:10</span>
+  <h2>Shared by all: class attributes</h2>
+  <p>Some data isn't per-plate. There's one currency for the whole restaurant, and one color→price board on the wall that every plate reads from. Data shared by <em>every</em> instance belongs on the <b>class</b>, not duplicated on each object. We write it directly in the class body:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    # Class attributes — shared by EVERY plate
+    currency = "$"
+    prices = {
+        "red": 2.50, "blue": 3.50, "green": 4.50,
+        "yellow": 5.50, "gold": 7.50,
+    }
+
+    def __init__(self, item, color):
+        self.item = item
+        self.color = color
+        # read the shared price board to set THIS plate's price
+        self.price = type(self).prices[color]</code></pre>
+  </div>
+
+  <p>Now <code>Plate.currency</code> and <code>Plate.prices</code> exist once, on the class. Every instance can see them — you can reach a class attribute either through the class (<code>Plate.currency</code>) or through any instance (<code>salmon.currency</code>). And the color→price lookup means we never again hand-type a price next to a color and risk getting it wrong.</p>
+
+  <div class="board">
+    <div class="plate-chip"><span class="pc" style="background:#D6492F"></span><span class="lbl">red</span><span class="pr">$2.50</span></div>
+    <div class="plate-chip"><span class="pc" style="background:#28506E"></span><span class="lbl">blue</span><span class="pr">$3.50</span></div>
+    <div class="plate-chip"><span class="pc" style="background:#2F6B57"></span><span class="lbl">green</span><span class="pr">$4.50</span></div>
+    <div class="plate-chip"><span class="pc" style="background:#C8922B"></span><span class="lbl">yellow</span><span class="pr">$5.50</span></div>
+    <div class="plate-chip"><span class="pc" style="background:#9C6B12"></span><span class="lbl">gold</span><span class="pr">$7.50</span></div>
+  </div>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Class attributes shared, instance attributes owned">
+        <rect x="230" y="14" width="300" height="86" rx="12" fill="#1B2A33"/>
+        <text x="380" y="38" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#fff">class Plate · shared</text>
+        <text x="252" y="64" font-family="'JetBrains Mono',monospace" font-size="12" fill="#7fd1c2">currency = "$"</text>
+        <text x="252" y="84" font-family="'JetBrains Mono',monospace" font-size="12" fill="#7fd1c2">prices = { red:2.50, … }</text>
+        <defs><marker id="ar5" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2F6B57"/></marker></defs>
+        <g stroke="#2F6B57" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ar5)">
+          <path d="M300 100 C 250 130, 160 140, 135 168"/>
+          <path d="M380 100 L 380 168"/>
+          <path d="M460 100 C 510 130, 600 140, 625 168"/>
+        </g>
+        <text x="540" y="150" font-family="'JetBrains Mono',monospace" font-size="11" fill="#5d7a35">looked up on the class</text>
+        <g font-family="'JetBrains Mono',monospace" font-size="11.5">
+          <rect x="40" y="170" width="190" height="110" rx="11" fill="#fff" stroke="#D6492F" stroke-width="2"/>
+          <text x="135" y="192" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">salmon · own</text>
+          <text x="56" y="216" fill="#46585F">.item = "Salmon"</text>
+          <text x="56" y="236" fill="#46585F">.color = "red"</text>
+          <text x="56" y="256" fill="#46585F">.price = 2.50</text>
+
+          <rect x="285" y="170" width="190" height="110" rx="11" fill="#fff" stroke="#28506E" stroke-width="2"/>
+          <text x="380" y="192" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">tuna · own</text>
+          <text x="301" y="216" fill="#46585F">.item = "Tuna Roll"</text>
+          <text x="301" y="236" fill="#46585F">.color = "blue"</text>
+          <text x="301" y="256" fill="#46585F">.price = 3.50</text>
+
+          <rect x="530" y="170" width="190" height="110" rx="11" fill="#fff" stroke="#C8922B" stroke-width="2"/>
+          <text x="625" y="192" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">uni · own</text>
+          <text x="546" y="216" fill="#46585F">.item = "Sea Urchin"</text>
+          <text x="546" y="236" fill="#46585F">.color = "gold"</text>
+          <text x="546" y="256" fill="#46585F">.price = 7.50</text>
+        </g>
+      </svg>
+      <figcaption>FIG 4 — <code>currency</code> and <code>prices</code> live <em>once</em> on the class; <code>.item</code>, <code>.color</code> and <code>.price</code> live <em>per instance</em>. When you read <code>salmon.currency</code>, Python doesn't find it on the plate, so it looks it up on the class.</figcaption>
+    </div>
+  </figure>
+
+  <div class="callout c-try">
+    <span class="tag">▶ Try it</span>
+    <p>In a REPL: make two plates, then run <code>Plate.currency = "$"</code>. Print <code>salmon.currency</code> and <code>uni.currency</code>. Both changed at once — because there's only one <code>currency</code>, shared. That's the whole point of a class attribute.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 5 — THE TRAP ============ -->
+<section class="reveal">
+  <span class="secnum">Section 5 · 1:20 · ⚠ the famous one</span>
+  <h2>The mutable-class-attribute trap</h2>
+  <p>Plates can have extras — wasabi, pickled ginger. Each plate needs its own list of extras. Tempting to declare it up in the class body next to <code>currency</code>, right?</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">the_trap.py</span><span class="lang">python · ✗ buggy</span></div>
+<pre class="code"><code>class Plate:
+    extras = []                      <span class="wrongmark">✗ THE BUG</span>
+
+    def __init__(self, item, color):
+        self.item = item
+        self.color = color
+
+    def add_extra(self, extra):
+        self.extras.append(extra)    <span class="wrongmark">mutates the SHARED list</span>
+
+salmon = Plate("Salmon Nigiri", "red")
+tuna = Plate("Tuna Roll", "blue")
+
+salmon.add_extra("wasabi")           # we only touched salmon...
+print(salmon.extras)                 # ['wasabi']
+print(tuna.extras)                   # ['wasabi']  ← the bug! tuna has it too
+print(salmon.extras is tuna.extras)  # True  ← it's literally ONE list</code></pre>
+  </div>
+
+  <p>Because <code>extras = []</code> sits in the class body, there is exactly <em>one</em> list, shared by every plate ever made — just like <code>currency</code> is shared. Appending through any plate appends to the one shared list. Add wasabi to the salmon and somehow the tuna gets wasabi too. <span class="jp">大変</span> — disaster.</p>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 760 320" role="img" aria-label="The mutable class attribute trap and its fix">
+        <!-- BUG side -->
+        <text x="20" y="26" font-family="'JetBrains Mono',monospace" font-size="13" fill="#B23A24" font-weight="600">✗  extras = []  in the class body</text>
+        <g font-family="'JetBrains Mono',monospace" font-size="12">
+          <rect x="20" y="44" width="120" height="44" rx="10" fill="#fff" stroke="#D6492F" stroke-width="2"/><text x="80" y="71" text-anchor="middle" fill="#1B2A33">salmon</text>
+          <rect x="20" y="110" width="120" height="44" rx="10" fill="#fff" stroke="#D6492F" stroke-width="2"/><text x="80" y="137" text-anchor="middle" fill="#1B2A33">tuna</text>
+          <rect x="20" y="176" width="120" height="44" rx="10" fill="#fff" stroke="#D6492F" stroke-width="2"/><text x="80" y="203" text-anchor="middle" fill="#1B2A33">uni</text>
+        </g>
+        <rect x="210" y="100" width="130" height="64" rx="10" fill="#fff3ef" stroke="#D6492F" stroke-width="2.5"/>
+        <text x="275" y="128" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#B23A24">ONE list</text>
+        <text x="275" y="148" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#B23A24">['wasabi']</text>
+        <defs><marker id="arb" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#D6492F"/></marker></defs>
+        <g stroke="#D6492F" stroke-width="2" fill="none" marker-end="url(#arb)">
+          <path d="M140 66 C 180 80, 190 110, 208 124"/>
+          <path d="M140 132 L 208 132"/>
+          <path d="M140 198 C 180 184, 190 154, 208 140"/>
+        </g>
+        <text x="180" y="250" font-family="'JetBrains Mono',monospace" font-size="11" fill="#B23A24">everyone shares it</text>
+
+        <!-- divider -->
+        <line x1="400" y1="20" x2="400" y2="300" stroke="#1B2A33" stroke-opacity=".12" stroke-dasharray="4 5"/>
+
+        <!-- FIX side -->
+        <text x="430" y="26" font-family="'JetBrains Mono',monospace" font-size="13" fill="#22513f" font-weight="600">✓  self.extras = []  in __init__</text>
+        <g font-family="'JetBrains Mono',monospace" font-size="12">
+          <rect x="430" y="44" width="120" height="44" rx="10" fill="#fff" stroke="#2F6B57" stroke-width="2"/><text x="490" y="71" text-anchor="middle" fill="#1B2A33">salmon</text>
+          <rect x="430" y="110" width="120" height="44" rx="10" fill="#fff" stroke="#2F6B57" stroke-width="2"/><text x="490" y="137" text-anchor="middle" fill="#1B2A33">tuna</text>
+          <rect x="430" y="176" width="120" height="44" rx="10" fill="#fff" stroke="#2F6B57" stroke-width="2"/><text x="490" y="203" text-anchor="middle" fill="#1B2A33">uni</text>
+        </g>
+        <defs><marker id="arg" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#2F6B57"/></marker></defs>
+        <g font-family="'JetBrains Mono',monospace" font-size="11">
+          <rect x="610" y="50" width="120" height="32" rx="8" fill="#eef6f1" stroke="#2F6B57" stroke-width="2"/><text x="670" y="71" text-anchor="middle" fill="#22513f">['wasabi']</text>
+          <rect x="610" y="116" width="120" height="32" rx="8" fill="#eef6f1" stroke="#2F6B57" stroke-width="2"/><text x="670" y="137" text-anchor="middle" fill="#22513f">[]</text>
+          <rect x="610" y="182" width="120" height="32" rx="8" fill="#eef6f1" stroke="#2F6B57" stroke-width="2"/><text x="670" y="203" text-anchor="middle" fill="#22513f">[]</text>
+        </g>
+        <g stroke="#2F6B57" stroke-width="2" fill="none" marker-end="url(#arg)">
+          <path d="M550 66 L 608 66"/><path d="M550 132 L 608 132"/><path d="M550 198 L 608 198"/>
+        </g>
+        <text x="600" y="250" font-family="'JetBrains Mono',monospace" font-size="11" fill="#22513f">each owns its own</text>
+      </svg>
+      <figcaption>FIG 5 — Left: a class-body list is shared by all instances (the bug). Right: building the list in <code>__init__</code> gives each plate its own (the fix).</figcaption>
+    </div>
+  </figure>
+
+  <p>The fix is one line, and it's the version that ships in <code>sushi/plate.py</code>: create the list inside <code>__init__</code>, on <code>self</code>. Now every plate is handed a brand-new, empty list of its own.</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python · ✓ fixed</span></div>
+<pre class="code"><code>class Plate:
+    currency = "$"
+    prices = {"red": 2.50, "blue": 3.50, "green": 4.50,
+              "yellow": 5.50, "gold": 7.50}
+
+    def __init__(self, item, color):
+        self.item = item
+        self.color = color
+        self.price = type(self).prices[color]
+        self.extras = []             <span class="rightmark">✓ a fresh list per plate</span>
+
+    def add_extra(self, extra):
+        self.extras.append(extra)</code></pre>
+  </div>
+
+  <div class="callout c-gotcha">
+    <span class="tag">⚠ Remember this rule for life</span>
+    <p>A <b>mutable</b> default that should differ per instance — a <code>list</code>, <code>dict</code>, or <code>set</code> — must be created <em>inside <code>__init__</code></em>, never in the class body. Immutable shared values (a string, a number, a constant lookup you never mutate) are fine as class attributes. This single rule will save you a genuinely baffling afternoon someday.</p>
+  </div>
+  <div class="callout c-try">
+    <span class="tag">▶ Run it yourself</span>
+    <p><code>python exercises/the_trap.py</code> — watch the tuna mysteriously sprout wasabi, then read the fix in the file's comments. Feeling the bug once is worth a hundred warnings about it.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 6 — REPR ============ -->
+<section class="reveal">
+  <span class="secnum">Section 6 · 1:30</span>
+  <h2>An object that describes itself: <code>__repr__</code></h2>
+  <p>Print a plate right now and Python tells you the truth, uselessly:</p>
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal</span><span class="lang">output</span></div>
+<pre class="code out"><code>&gt;&gt;&gt; print(salmon)
+&lt;sushi.plate.Plate object at 0x10f3a9d90&gt;</code></pre>
+  </div>
+  <p>Technically accurate. Completely unhelpful when you're staring at twenty plates trying to find a bug. We teach the plate to describe itself by defining the special method <code>__repr__</code>, which returns a string:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>    def __repr__(self):
+        extras = f" + {', '.join(self.extras)}" if self.extras else ""
+        return (
+            f"Plate(item={self.item!r}, color={self.color!r}, "
+            f"price={self.currency}{self.price:.2f}{extras})"
+        )</code></pre>
+  </div>
+
+  <p>The <code>!r</code> in <code>{self.item!r}</code> asks for the <em>repr</em> of the value, so strings show their quotes — handy and unambiguous. Now your plates are a joy to inspect:</p>
+
+  <div class="codeblock">
+    <div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal</span><span class="lang">output</span></div>
+<pre class="code out"><code>&gt;&gt;&gt; salmon = Plate("Salmon Nigiri", "red")
+&gt;&gt;&gt; salmon.add_extra("extra wasabi")
+&gt;&gt;&gt; print(salmon)
+Plate(item='Salmon Nigiri', color='red', price=$2.50 + extra wasabi)</code></pre>
+  </div>
+
+  <div class="callout c-key">
+    <span class="tag">◆ Key idea</span>
+    <p>A good <code>__repr__</code> reads like the code you'd type to recreate the object. It's the first quality-of-life upgrade you should give almost every class you write. (On Day 2 we'll meet its cousin <code>__str__</code> and a whole family of these special "dunder" methods that wire your class into Python itself.)</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ SECTION 7 — EARN ITS KEEP ============ -->
+<section class="reveal">
+  <span class="secnum">Section 7 · 1:40</span>
+  <h2>When does a class earn its keep?</h2>
+  <p>The honest answer: <em>not always</em>. A class is not automatically better than a dict, and reaching for one reflexively is its own mistake. The dict version of the belt was genuinely fine for a tiny script. The question is whether the thing you're modeling has <b>identity</b>, <b>state that changes</b>, and <b>behavior that belongs with that state</b>. When it does, a class pays for itself many times over.</p>
+
+  <figure class="reveal">
+    <div class="figcard">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Decision flow: dict or class?">
+        <defs><marker id="arf" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#46585F"/></marker></defs>
+        <rect x="280" y="14" width="200" height="44" rx="10" fill="#1B2A33"/><text x="380" y="41" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="15" fill="#fff">A thing in my program…</text>
+        <g stroke="#46585F" stroke-width="1.6" fill="none" marker-end="url(#arf)"><path d="M380 58 L 380 86"/></g>
+
+        <rect x="250" y="88" width="260" height="48" rx="10" fill="#fff" stroke="#C8922B" stroke-width="2"/>
+        <text x="380" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#1B2A33">Does it have behavior that</text>
+        <text x="380" y="127" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#1B2A33">belongs with its data?</text>
+
+        <g stroke="#46585F" stroke-width="1.6" fill="none" marker-end="url(#arf)">
+          <path d="M300 136 C 220 160, 170 175, 150 196"/><path d="M460 136 C 540 160, 590 175, 610 196"/>
+        </g>
+        <text x="205" y="172" font-family="'JetBrains Mono',monospace" font-size="12" fill="#B23A24">no</text>
+        <text x="540" y="172" font-family="'JetBrains Mono',monospace" font-size="12" fill="#22513f">yes</text>
+
+        <rect x="40" y="198" width="230" height="86" rx="11" fill="#fff9ec" stroke="#C8922B" stroke-width="2"/>
+        <text x="155" y="224" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="15" fill="#9a6b12">A dict is fine</text>
+        <text x="155" y="248" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">pure lookup / config /</text>
+        <text x="155" y="265" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">a couple of related values</text>
+
+        <rect x="490" y="198" width="230" height="86" rx="11" fill="#eef6f1" stroke="#2F6B57" stroke-width="2"/>
+        <text x="605" y="224" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="15" fill="#22513f">A class earns its keep</text>
+        <text x="605" y="248" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">identity + changing state +</text>
+        <text x="605" y="265" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">behavior, and it'll grow</text>
+      </svg>
+      <figcaption>FIG 6 — A rough-and-ready decision. The sushi <code>Plate</code> sits firmly on the right: it has state and behavior, and it's going to grow all week.</figcaption>
+    </div>
+  </figure>
+
+  <table class="tbl">
+    <thead><tr><th>Reach for a dict when…</th><th>Reach for a class when…</th></tr></thead>
+    <tbody>
+      <tr><td>It's a simple, one-off bag of related values</td><td>You'll create many of the same kind of thing</td></tr>
+      <tr><td>It's pure data with no behavior</td><td>Behavior belongs <em>with</em> the data (“do stuff”)</td></tr>
+      <tr><td>The shape is loose / varies a lot</td><td>You want a fixed, named, inspectable shape</td></tr>
+      <tr><td>It's config or a lookup table</td><td>The thing has identity and changing state</td></tr>
+      <tr><td>The script is small and disposable</td><td>The codebase will grow past one file</td></tr>
+    </tbody>
+  </table>
+  <p>Our plate ticks every box on the right. That's <em>why</em> the class earned its place — not because OOP says so, but because the code asked for it.</p>
+</section>
+
+<hr class="belt">
+
+<!-- ============ RECAP ============ -->
+<section class="reveal">
+  <span class="secnum">Recap · 1:50</span>
+  <h2>What you built today</h2>
+  <div class="snap">
+    <h3>🍣 The codebase, end of Day 1</h3>
+    <ul>
+      <li><code>sushi/plate.py</code> — a real <code>Plate</code> class with <code>__init__</code>, instance state, a shared price board, and a useful <code>__repr__</code></li>
+      <li><code>demo_day1.py</code> — builds plates, runs a belt, totals a bill</li>
+      <li><code>exercises/the_trap.py</code> — the mutable-attribute bug, live</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">Run it: <code>cd code/day1 &amp;&amp; python demo_day1.py</code></p>
+  </div>
+  <div class="grid2">
+    <div class="callout c-key" style="margin-top:.6em"><span class="tag">◆ The five things to keep</span>
+      <p style="margin:0">① a class is a blueprint, an instance is the object · ② <code>__init__</code> + <code>self</code> set up each instance · ③ instance attributes are per-object, class attributes are shared · ④ never put a mutable default in the class body · ⑤ a class earns its keep when data + behavior belong together.</p>
+    </div>
+    <div class="callout c-stephen" style="margin-top:.6em"><span class="tag">▣ Where we're heading</span>
+      <p style="margin:0"><b>Day 2 — the day Python clicks.</b> We'll give the restaurant a <code>Belt</code> and teach our classes to plug straight into Python's syntax: looping, indexing, sorting, and printing, via the data model and its dunder methods. Your classes will start to <em>feel</em> native.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ EXERCISES ============ -->
+<section class="reveal">
+  <span class="secnum">Practice</span>
+  <h2>Exercises</h2>
+  <p class="lead">Do these in <code>exercises/day1_exercises.py</code>. Try hard before checking the Appendix — struggling a little is where the learning happens.</p>
+
+  <div class="ex"><div class="h"><span class="lvl warm">Warm-up</span> 1 · Three plates</div>
+    <p>Using the <code>Plate</code> class, create three plates of different colors and print each. Confirm each price matches its color from the price board.</p></div>
+
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 2 · A new class from scratch: <code>Diner</code></div>
+    <p>Define a <code>Diner</code> with instance attributes <code>.name</code> and an empty <code>.tray</code> (a list of plates). Give it a <code>__repr__</code> like <code>Diner(name='Aiko', plates=2)</code>. Mind the trap with <code>.tray</code>!</p></div>
+
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 3 · Behavior with the data</div>
+    <p>Add a method <code>.take(plate)</code> that appends a plate to the tray, and a way to compute the diner's total bill by summing every plate's <code>.price</code>.</p></div>
+
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 4 · Shared vs owned</div>
+    <p>Give <code>Diner</code> a class attribute <code>restaurant = "Belt &amp; Road Sushi"</code>. Show it's shared across two diners and the class. Then give <em>one</em> diner a <code>.loyalty_discount</code> instance attribute and show the other doesn't have it.</p></div>
+
+  <div class="ex"><div class="h"><span class="lvl chal">Challenge</span> 5 · Spot &amp; fix the trap</div>
+    <p>Run <code>exercises/the_trap.py</code>. In a comment, explain in your own words <em>why</em> the tuna ends up with wasabi. Then fix <code>BrokenPlate</code> so each plate owns its extras.</p></div>
+
+  <div class="ex"><div class="h"><span class="lvl think">Judgement</span> 6 · dict or class?</div>
+    <p>For each, decide dict-or-class and justify in one line: (a) the restaurant's color→price board; (b) a customer's loyalty record (points, tier, join date); (c) the restaurant's map coordinates; (d) a sushi item with a name, allergens, and a <code>.describe()</code> behavior.</p></div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ VOCAB ============ -->
+<section class="reveal">
+  <span class="secnum">Reference</span>
+  <h2>Chapter vocabulary</h2>
+  <p class="lead">Every term we used today, in plain English. Keep this open as you do the exercises.</p>
+  <div class="vocab">
+    <div class="vc"><div class="term">class</div><div class="pron">/klɑːs/</div><div class="def">A blueprint that describes what data and behavior a kind of object has. Written <code>class Plate:</code>. By convention, CapitalizedNames.</div></div>
+    <div class="vc"><div class="term">instance / object</div><div class="pron">/ˈɪnstəns/</div><div class="def">A concrete thing built from a class. <code>Plate("Salmon", "red")</code> creates one instance. Many instances, one class.</div></div>
+    <div class="vc"><div class="term"><code>__init__</code></div><div class="pron">"dunder init"</div><div class="def">The special method Python calls automatically to <em>initialize</em> a new instance. Where you set up the object's starting data.</div></div>
+    <div class="vc"><div class="term"><code>self</code></div><div class="pron">/sɛlf/</div><div class="def">The first parameter of an instance method; it's the instance itself, passed in automatically. <code>self.x</code> means "this object's x".</div></div>
+    <div class="vc"><div class="term">instance attribute</div><div class="pron"></div><div class="def">Data attached to one specific object via <code>self.x = …</code>. Each instance has its own. E.g. <code>.item</code>, <code>.color</code>.</div></div>
+    <div class="vc"><div class="term">class attribute</div><div class="pron"></div><div class="def">Data written in the class body, shared by <em>all</em> instances. E.g. <code>currency</code>, <code>prices</code>. Reachable via class or instance.</div></div>
+    <div class="vc"><div class="term">method</div><div class="pron">/ˈmɛθəd/</div><div class="def">A function defined inside a class. Called through an object: <code>salmon.add_extra("wasabi")</code>. We go deep on these on Day 2.</div></div>
+    <div class="vc"><div class="term"><code>__repr__</code></div><div class="pron">"dunder repr"</div><div class="def">A special method returning a string that represents the object — ideally one that reads like the code to recreate it.</div></div>
+    <div class="vc"><div class="term">dunder method</div><div class="pron">"double-under"</div><div class="def">A method with double underscores each side, like <code>__init__</code> / <code>__repr__</code>. Python calls them at special moments.</div></div>
+    <div class="vc"><div class="term">mutable-class-attribute trap</div><div class="pron"></div><div class="def">The bug where a <code>list</code>/<code>dict</code>/<code>set</code> in the class body is accidentally shared by every instance. Fix: create it in <code>__init__</code>.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ QUIZ ============ -->
+<section class="reveal">
+  <span class="secnum">Check yourself</span>
+  <h2>Quiz</h2>
+  <p class="lead">Tap an answer to see if it's right and why. Short-answer solutions are in the Appendix.</p>
+  <div class="quiz" id="quiz">
+
+    <div class="q" data-correct="1">
+      <div class="qh">1. What does <code>Plate()</code> (with parentheses) give you?</div>
+      <button class="opt">The class itself</button>
+      <button class="opt">A new instance of the class</button>
+      <button class="opt">A syntax error</button>
+      <button class="opt">A dictionary</button>
+      <div class="fb"><b>An instance.</b> <code>Plate</code> is the blueprint; <code>Plate()</code> stamps out an actual object.</div>
+    </div>
+
+    <div class="q" data-correct="2">
+      <div class="qh">2. <code>Plate.__init__()</code> says it got “3 positional arguments but you passed 2 strings.” Where did the third come from?</div>
+      <button class="opt">A hidden default argument</button>
+      <button class="opt">Python counted wrong</button>
+      <button class="opt">The instance itself, passed automatically as <code>self</code></button>
+      <button class="opt">The class attribute <code>currency</code></button>
+      <div class="fb"><b>It's the instance.</b> Python passes the object as the first argument; <code>self</code> catches it.</div>
+    </div>
+
+    <div class="q" data-correct="0">
+      <div class="qh">3. <code>currency = "$"</code> in the class body is a…</div>
+      <button class="opt">Class attribute — shared by every instance</button>
+      <button class="opt">Instance attribute — one per object</button>
+      <button class="opt">Local variable</button>
+      <button class="opt">Global variable</button>
+      <div class="fb"><b>Class attribute.</b> Written in the class body, it exists once and every instance can read it.</div>
+    </div>
+
+    <div class="q" data-correct="3">
+      <div class="qh">4. Which line correctly gives <em>each</em> plate its own extras list?</div>
+      <button class="opt"><code>extras = []</code> in the class body</button>
+      <button class="opt"><code>Plate.extras = []</code></button>
+      <button class="opt"><code>self.extras = Plate.extras</code></button>
+      <button class="opt"><code>self.extras = []</code> inside <code>__init__</code></button>
+      <div class="fb"><b>Inside <code>__init__</code>.</b> That runs once per instance, so each plate is handed a brand-new list. A class-body list would be shared.</div>
+    </div>
+
+    <div class="q" data-correct="1">
+      <div class="qh">5. Why give a class a <code>__repr__</code>?</div>
+      <button class="opt">It's required or the class won't run</button>
+      <button class="opt">So printing the object is informative instead of <code>&lt;…object at 0x…&gt;</code></button>
+      <button class="opt">It makes the object faster</button>
+      <button class="opt">It deletes the object</button>
+      <div class="fb"><b>For a useful representation.</b> Without it you get the unhelpful default address; with it, the object describes itself.</div>
+    </div>
+
+    <div class="q" data-correct="2">
+      <div class="qh">6. Best candidate to stay a plain dict rather than become a class?</div>
+      <button class="opt">A customer with points, tier, and methods to earn rewards</button>
+      <button class="opt">A sushi item with allergens and a <code>.describe()</code> method</button>
+      <button class="opt">A fixed color→price lookup with no behavior</button>
+      <button class="opt">A plate that gains extras and totals a price</button>
+      <div class="fb"><b>The lookup.</b> Pure data, no behavior, no identity — a dict is the right tool.</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="belt">
+
+<!-- ============ APPENDIX ============ -->
+<section class="reveal" id="appendix">
+  <span class="secnum">Appendix</span>
+  <h2>Answer keys</h2>
+  <p class="lead">No peeking until you've tried! Runnable versions live in <code>exercises/solutions.py</code>.</p>
+
+  <details class="appx">
+    <summary>Exercise answer key (1–6)</summary>
+    <div class="body akey">
+      <h4>1 · Three plates</h4>
+      <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>for plate in [Plate("Salmon Nigiri", "red"),
+              Plate("Eel Nigiri", "yellow"),
+              Plate("Sea Urchin Gunkan", "gold")]:
+    print(plate)
+# red→$2.50, yellow→$5.50, gold→$7.50, all read off Plate.prices</code></pre></div>
+
+      <h4>2–4 · The <code>Diner</code> class</h4>
+      <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>class Diner:
+    restaurant = "Belt &amp; Road Sushi"     # Ex 4: shared class attribute
+
+    def __init__(self, name):
+        self.name = name
+        self.tray = []                    # own list per diner (no trap)
+
+    def take(self, plate):                # Ex 3
+        self.tray.append(plate)
+
+    def bill(self):                       # Ex 3
+        return sum(plate.price for plate in self.tray)
+
+    def __repr__(self):                   # Ex 2
+        return f"Diner(name={self.name!r}, plates={len(self.tray)})"
+
+# Ex 4 — shared vs owned:
+aiko, ben = Diner("Aiko"), Diner("Ben")
+print(aiko.restaurant, ben.restaurant, Diner.restaurant)  # all the same
+aiko.loyalty_discount = 0.10              # instance attr on Aiko only
+print(hasattr(ben, "loyalty_discount"))   # False</code></pre></div>
+
+      <h4>5 · Why the tuna gets wasabi</h4>
+      <p><code>extras = []</code> in the class body makes <em>one</em> list shared by every instance. When the attribute isn't found on the plate, Python looks it up on the class — and <code>.append()</code> mutates that one shared list in place, so all plates see it. <b>Fix:</b> set <code>self.extras = []</code> in <code>__init__</code> so each plate gets a fresh list. (<code>salmon.extras is tuna.extras</code> is <code>True</code> in the broken version, <code>False</code> once fixed.)</p>
+
+      <h4>6 · dict or class?</h4>
+      <table class="tbl">
+        <tr><td><b>(a)</b> color→price board</td><td><b>dict</b> — pure lookup, no behavior or identity.</td></tr>
+        <tr><td><b>(b)</b> loyalty record</td><td><b>class</b> — identity + state that changes (points, tier) + behavior; it'll grow.</td></tr>
+        <tr><td><b>(c)</b> map coordinates</td><td><b>dict</b> (or a tuple) — two related numbers, no behavior.</td></tr>
+        <tr><td><b>(d)</b> sushi item w/ <code>.describe()</code></td><td><b>class</b> — state (name, allergens) + behavior that belongs with it.</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details class="appx">
+    <summary>Quiz answer key (1–6)</summary>
+    <div class="body akey">
+      <p><b>1.</b> A new instance of the class. &nbsp; <b>2.</b> The instance itself, passed automatically as <code>self</code>. &nbsp; <b>3.</b> A class attribute, shared by every instance. &nbsp; <b>4.</b> <code>self.extras = []</code> inside <code>__init__</code>. &nbsp; <b>5.</b> So printing the object is informative instead of the default <code>&lt;…object at 0x…&gt;</code>. &nbsp; <b>6.</b> The fixed color→price lookup — pure data, no behavior.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next">
+      <span class="arrow">→</span>
+      <div><b>Next: Day 2 — The Day Python Clicks · Methods &amp; the Data Model.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem">Three flavours of methods, <code>@classmethod</code> as an alternate constructor, and the dunder methods that make a <code>Belt</code> of plates iterable, indexable, sortable and printable — like a native Python sequence.</span></div>
+    </div>
+    <p class="fineprint">
+      <b>About this course.</b> This is a self-paced replica of Stephen Gruppetta's live workshop <em>“Object-Oriented Python: Master OOP &amp; Write More Pythonic Code”</em> (Real Python), rebuilt around the same sushi-conveyor simulator and the same 2-hours-per-day, Monday–Friday structure. The teaching approach — “you store data and you do stuff with data,” letting each concept arrive only when the code strains for it — follows Stephen's writing at <em>The Python Coding Stack</em>. Created for personal study; all credit for the original curriculum and pedagogy belongs to Stephen Gruppetta and Real Python. The accompanying book, <em>Object-Oriented Programming in Python</em>, is not reproduced here.
+    </p>
+    <p class="fineprint">🍣 Day 1 of 5 · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

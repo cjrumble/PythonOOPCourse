@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3 · A Real Restaurant Takes Shape — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Day 3 / 5</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">店</div>
+  <div class="wrap">
+    <div class="kicker">Wednesday · Session 3 · 2 hours</div>
+    <h1>A Real Restaurant<br>Takes Shape</h1>
+    <div class="sub">Object Creation · Inheritance &amp; Composition</div>
+    <p class="promise">Two plates and a belt aren't a restaurant. Today we add a menu of real dishes and learn the two ways objects relate: <em>is-a</em> (inheritance) and <em>has-a</em> (composition) — plus the single most common over-design mistake, and how composition quietly avoids it.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>Build: the <b>menu</b> &amp; the restaurant</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>ABCs + @abstractmethod</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>is-a vs has-a</span>
+    </div>
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 220" role="img" aria-label="A menu hierarchy above a belt">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+            <marker id="hi" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#7E8B8F"/></marker>
+          </defs>
+          <rect width="880" height="220" fill="url(#sky)"/>
+          <rect x="350" y="14" width="180" height="40" rx="10" fill="#1B2A33"/><text x="440" y="40" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="600" font-size="15" fill="#fff">MenuItem (abstract)</text>
+          <g stroke="#7E8B8F" stroke-width="1.4" fill="none" marker-end="url(#hi)"><path d="M400 54 L 250 92"/><path d="M440 54 L 440 92"/><path d="M480 54 L 630 92"/></g>
+          <g font-family="'JetBrains Mono',monospace" font-size="13">
+            <rect x="180" y="94" width="140" height="34" rx="8" fill="#fff" stroke="#D6492F"/><text x="250" y="116" text-anchor="middle" fill="#1B2A33">Nigiri</text>
+            <rect x="370" y="94" width="140" height="34" rx="8" fill="#fff" stroke="#28506E"/><text x="440" y="116" text-anchor="middle" fill="#1B2A33">Roll</text>
+            <rect x="560" y="94" width="140" height="34" rx="8" fill="#fff" stroke="#2F6B57"/><text x="630" y="116" text-anchor="middle" fill="#1B2A33">Dessert</text>
+          </g>
+          <rect x="0" y="150" width="880" height="44" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2"><line x1="120" y1="194" x2="120" y2="208"/><line x1="320" y1="194" x2="320" y2="208"/><line x1="520" y1="194" x2="520" y2="208"/><line x1="720" y1="194" x2="720" y2="208"/></g>
+          <g id="plates">
+            <g class="plate" transform="translate(150,150)"><ellipse cx="0" cy="0" rx="52" ry="14" fill="#D6492F"/><ellipse cx="0" cy="-6" rx="36" ry="8" fill="#e8e1d2"/><ellipse cx="-6" cy="-9" rx="12" ry="5" fill="#e7795a"/></g>
+            <g class="plate" transform="translate(420,150)"><ellipse cx="0" cy="0" rx="52" ry="14" fill="#28506E"/><ellipse cx="0" cy="-6" rx="36" ry="8" fill="#e8e1d2"/><circle cx="-4" cy="-8" r="7" fill="#c0463a"/></g>
+            <g class="plate" transform="translate(690,150)"><ellipse cx="0" cy="0" rx="52" ry="14" fill="#2F6B57"/><ellipse cx="0" cy="-6" rx="36" ry="8" fill="#e8e1d2"/><rect x="-14" y="-12" width="26" height="8" rx="2" fill="#f2c75b"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="beltcap">店 — a menu of real dishes rides the belt on color-coded plates.</div>
+    </div>
+  </div>
+</header>
+
+
+<main class="wrap">
+
+<section class="reveal">
+  <span class="secnum">Yesterday → today</span>
+  <h2>Where we are</h2>
+  <p class="lead">We have plates that behave like native values and a <code>Belt</code> that behaves like a native sequence. But a real restaurant has a <em>menu</em> of genuinely different dishes, and it's assembled from many cooperating parts. Today is about the two relationships that connect classes — and choosing the right one is most of object-oriented design.</p>
+  <div class="callout c-key"><span class="tag">◆ The two relationships</span>
+    <p><b>Inheritance — "is-a".</b> A <code>Nigiri</code> <em>is a</em> <code>MenuItem</code>. Use it to share behavior down a family of genuinely related types.<br>
+    <b>Composition — "has-a".</b> A <code>Plate</code> <em>has a</em> dish; a <code>Restaurant</code> <em>has a</em> belt and <em>has many</em> diners. Use it to assemble objects out of other objects.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Today's 2 hours</span>
+  <h2>The plan</h2>
+  <div class="timeline">
+    <div class="tl"><span class="t">0:00–0:25</span><span class="d"><b>Inheritance (is-a).</b> A <code>MenuItem</code> family; <code>super()</code>; polymorphism.</span></div>
+    <div class="tl"><span class="t">0:25–0:50</span><span class="d"><b>Abstract base classes.</b> <code>ABC</code> + <code>@abstractmethod</code> as an enforceable contract.</span></div>
+    <div class="tl"><span class="t">0:50–1:15</span><span class="d"><b>The over-inheritance trap.</b> Why <code>GoldNigiriPlate</code> is a mistake.</span></div>
+    <div class="tl"><span class="t">1:15–1:40</span><span class="d"><b>Composition (has-a).</b> A plate composes a dish; has-one vs has-many.</span></div>
+    <div class="tl"><span class="t">1:40–1:55</span><span class="d"><b>Choosing.</b> A practical is-a vs has-a test.</span></div>
+    <div class="tl"><span class="t">1:55–2:00</span><span class="d"><b>Recap + exercises.</b></span></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Learning objectives</span>
+  <h2>What you'll be able to do</h2>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Build an inheritance family and call <code>super().__init__()</code> correctly.</span></li>
+    <li><span class="num">2</span><span>Use <b>polymorphism</b>: one call, many types answering in their own way.</span></li>
+    <li><span class="num">3</span><span>Define an <b>abstract base class</b> with <code>@abstractmethod</code> as a contract.</span></li>
+    <li><span class="num">4</span><span>Recognise the <b>over-inheritance trap</b> and refactor it to composition.</span></li>
+    <li><span class="num">5</span><span>Model <b>has-one</b> and <b>has-many</b> relationships, and choose is-a vs has-a.</span></li>
+  </ul>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 1 · 0:00</span>
+  <h2>Inheritance: the "is-a" relationship</h2>
+  <p>A <code>Nigiri</code>, a <code>Roll</code> and a <code>Dessert</code> are all <em>kinds of</em> menu item. They share data (a name, allergens) and a way to describe themselves. Rather than repeat that in three classes, we put the shared parts in a base class and let each subclass <em>inherit</em> them.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 240" role="img" aria-label="MenuItem inheritance tree">
+      <defs><marker id="ti" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#7E8B8F"/></marker></defs>
+      <rect x="270" y="20" width="220" height="62" rx="12" fill="#1B2A33"/>
+      <text x="380" y="44" text-anchor="middle" font-family="Fraunces" font-style="italic" font-weight="600" font-size="16" fill="#fff">MenuItem</text>
+      <text x="380" y="66" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#7fd1c2">name · allergens · label()</text>
+      <text x="505" y="46" font-family="'JetBrains Mono',monospace" font-size="10" fill="#EA9170">abstract</text>
+      <g stroke="#7E8B8F" stroke-width="1.6" fill="none" marker-end="url(#ti)">
+        <path d="M320 82 C 250 120, 180 130, 150 156"/><path d="M380 82 L 380 156"/><path d="M440 82 C 510 120, 580 130, 610 156"/>
+      </g>
+      <g font-family="'JetBrains Mono',monospace" font-size="12">
+        <rect x="60" y="158" width="180" height="64" rx="11" fill="#fff" stroke="#D6492F" stroke-width="2"/><text x="150" y="182" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Nigiri</text><text x="150" y="204" text-anchor="middle" fill="#46585F">prep = 40s</text>
+        <rect x="290" y="158" width="180" height="64" rx="11" fill="#fff" stroke="#28506E" stroke-width="2"/><text x="380" y="182" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Roll</text><text x="380" y="204" text-anchor="middle" fill="#46585F">prep = 30+5·pieces</text>
+        <rect x="520" y="158" width="180" height="64" rx="11" fill="#fff" stroke="#2F6B57" stroke-width="2"/><text x="610" y="182" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Dessert</text><text x="610" y="204" text-anchor="middle" fill="#46585F">prep = 15s</text>
+      </g>
+    </svg>
+    <figcaption>FIG 1 — One base, three subclasses. Each inherits <code>name</code>, <code>allergens</code>, and <code>label()</code> for free, and supplies its own <code>prep_seconds()</code>.</figcaption>
+  </div></figure>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/menu.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Nigiri(MenuItem):
+    def __init__(self, fish, allergens=None):
+        super().__init__(f"{fish} Nigiri", allergens or ["fish"])
+        self.fish = fish
+    def prep_seconds(self):
+        return 40
+
+class Roll(MenuItem):
+    def __init__(self, name, pieces=6, allergens=None):
+        super().__init__(name, allergens)
+        self.pieces = pieces
+    def prep_seconds(self):
+        return 30 + 5 * self.pieces</code></pre></div>
+
+  <div class="callout c-key"><span class="tag">◆ <code>super()</code> &amp; polymorphism</span>
+    <p><code>super().__init__(...)</code> runs the base class's setup so you don't repeat it. And because every subclass has a <code>prep_seconds()</code>, you can loop over a mixed list and call it on each — <b>polymorphism</b>: the same call, each type answering its own way. The loop doesn't care which subclass it's holding.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 2 · 0:25</span>
+  <h2>Abstract base classes — a contract you can enforce</h2>
+  <p>What stops someone writing a <code>MenuItem</code> subclass that forgets <code>prep_seconds()</code>? We make the base <em>abstract</em>. An abstract class declares methods that subclasses <em>must</em> implement, and refuses to be instantiated itself.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/menu.py</span><span class="lang">python</span></div>
+<pre class="code"><code>from abc import ABC, abstractmethod
+
+class MenuItem(ABC):
+    def __init__(self, name, allergens=None):
+        self.name = name
+        self.allergens = list(allergens) if allergens else []
+
+    @abstractmethod
+    def prep_seconds(self):       # every subclass MUST provide this
+        ...
+
+    def label(self):              # a concrete method built on the abstract one
+        warn = f"  [allergens: {', '.join(self.allergens)}]" if self.allergens else ""
+        return f"{self.name} · {type(self).__name__}{warn}"</code></pre></div>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal</span><span class="lang">output</span></div>
+<pre class="code out"><code>&gt;&gt;&gt; MenuItem("mystery")
+TypeError: Can't instantiate abstract class MenuItem
+    with abstract method prep_seconds</code></pre></div>
+
+  <div class="callout c-stephen"><span class="tag">▣ Why bother</span>
+    <p>An ABC turns "please remember to add this method" from a comment into a rule the language enforces. If a subclass forgets, you find out the instant you try to create one — not three weeks later in production. The base defines <em>what every member of the family can do</em>; the subclasses decide <em>how</em>.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 3 · 0:50 · ⚠ the famous one</span>
+  <h2>The over-inheritance trap</h2>
+  <p>Inheritance is so satisfying that people reach for it too often. Suppose every plate color and every dish felt like it deserved a class. You'd start writing <code>GoldNigiriPlate</code>, then need <code>RedNigiriPlate</code>, <code>GoldRollPlate</code>… one class for every combination. With 5 colors and 10 dishes that's <em>50 classes</em>, and adding one new color means writing ten more.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 280" role="img" aria-label="Combinatorial class explosion versus composition">
+      <text x="20" y="24" font-family="'JetBrains Mono',monospace" font-size="13" fill="#B23A24" font-weight="600">✗ a class per combination — explosion</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="10.5" fill="#1B2A33">
+        <rect x="20" y="40" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="32" y="57">RedNigiriPlate</text>
+        <rect x="20" y="72" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="32" y="89">GoldNigiriPlate</text>
+        <rect x="20" y="104" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="32" y="121">BlueRollPlate</text>
+        <rect x="20" y="136" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="32" y="153">GreenRollPlate</text>
+        <rect x="20" y="168" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="32" y="185">YellowDessertPlate</text>
+        <rect x="190" y="40" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="202" y="57">GoldDessertPlate</text>
+        <rect x="190" y="72" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="202" y="89">RedRollPlate</text>
+        <rect x="190" y="104" width="150" height="26" rx="6" fill="#fff3ef" stroke="#D6492F"/><text x="202" y="121">BlueNigiriPlate</text>
+        <text x="200" y="150" fill="#B23A24" font-size="18">…and on…</text>
+        <text x="200" y="180" fill="#B23A24" font-size="13">colors × dishes</text>
+      </g>
+      <line x1="380" y1="20" x2="380" y2="260" stroke="#1B2A33" stroke-opacity=".12" stroke-dasharray="4 5"/>
+      <text x="410" y="24" font-family="'JetBrains Mono',monospace" font-size="13" fill="#22513f" font-weight="600">✓ one class; the variety is DATA</text>
+      <rect x="470" y="80" width="220" height="120" rx="14" fill="#eef6f1" stroke="#2F6B57" stroke-width="2"/>
+      <text x="580" y="112" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="18" fill="#22513f">Plate</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="12" fill="#1B2A33">
+        <text x="500" y="142">.dish  = Nigiri("Toro")</text>
+        <text x="500" y="166">.color = "gold"</text>
+      </g>
+      <text x="580" y="226" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#22513f">new color? add one dict entry.</text>
+    </svg>
+    <figcaption>FIG 2 — When variety lives in <em>classes</em>, combinations explode. When it lives in <em>data</em> (a composed dish + a color attribute), one class covers everything.</figcaption>
+  </div></figure>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ The smell, and the cure</span>
+    <p>If you find yourself naming classes by combining two independent traits (<code>GoldNigiriPlate</code>), stop. That's two pieces of <em>data</em> wearing a class costume. The cure is composition: one <code>Plate</code> that <em>has a</em> dish and <em>has a</em> color. Inheritance is for "is-a", not for "has these two properties".</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 4 · 1:15</span>
+  <h2>Composition: the "has-a" relationship</h2>
+  <p>So our <code>Plate</code> doesn't inherit from anything dish-like. It <em>holds</em> a dish. The plate's job is the color, the price, the extras; the dish's job is the food. Each class does one thing, and the plate is assembled from parts.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>from sushi.menu import MenuItem
+
+class Plate:
+    def __init__(self, dish, color):
+        self.dish = dish          # HAS-A dish (composition)
+        self.color = color
+        self.price = type(self).prices[color]
+        self.extras = []
+
+    @classmethod
+    def nigiri(cls, fish, color="red"):
+        from sushi.menu import Nigiri
+        return cls(Nigiri(fish), color)     # builds the part, then composes</code></pre></div>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 180" role="img" aria-label="A plate composing a dish">
+      <rect x="60" y="34" width="300" height="116" rx="14" fill="#fff" stroke="#D6492F" stroke-width="2"/>
+      <text x="210" y="60" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#1B2A33">Plate</text>
+      <text x="84" y="92" font-family="'JetBrains Mono',monospace" font-size="12" fill="#46585F">.color = "gold"</text>
+      <text x="84" y="114" font-family="'JetBrains Mono',monospace" font-size="12" fill="#46585F">.price = 7.50</text>
+      <rect x="200" y="98" width="140" height="40" rx="10" fill="#1B2A33"/>
+      <text x="270" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#7fd1c2">.dish → Nigiri</text>
+      <text x="160" y="92" font-family="'JetBrains Mono',monospace" font-size="11" fill="#D6492F">has-a ↘</text>
+      <text x="470" y="80" font-family="Newsreader" font-size="16" fill="#46585F">The plate <tspan font-style="italic">contains</tspan> a dish object.</text>
+      <text x="470" y="108" font-family="Newsreader" font-size="16" fill="#46585F">Swap the dish, swap the color —</text>
+      <text x="470" y="132" font-family="Newsreader" font-size="16" fill="#46585F">no new classes needed.</text>
+    </svg>
+    <figcaption>FIG 3 — Composition: a <code>Plate</code> object holds a <code>MenuItem</code> object. The two collaborate; neither pretends to be the other.</figcaption>
+  </div></figure>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 5 · 1:30</span>
+  <h2>Has-one vs has-many</h2>
+  <p>Composition comes in two shapes. A <code>Restaurant</code> <em>has one</em> belt — a single attribute. It also <em>has many</em> diners — a list. And each <code>Diner</code> <em>has many</em> plates on a tray. Those lists are where the trap from Day 1 lurks, so each is created in <code>__init__</code>.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Restaurant has-one belt and has-many diners">
+      <defs><marker id="hc" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#28506E"/></marker></defs>
+      <rect x="290" y="20" width="200" height="50" rx="12" fill="#1B2A33"/><text x="390" y="50" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#fff">Restaurant</text>
+      <g stroke="#28506E" stroke-width="1.8" fill="none" marker-end="url(#hc)">
+        <path d="M330 70 C 250 100, 180 110, 150 132"/>
+        <path d="M450 70 C 530 100, 600 110, 630 132"/>
+      </g>
+      <text x="205" y="105" font-family="'JetBrains Mono',monospace" font-size="11" fill="#28506E">has-ONE</text>
+      <text x="560" y="105" font-family="'JetBrains Mono',monospace" font-size="11" fill="#28506E">has-MANY</text>
+      <rect x="70" y="134" width="160" height="46" rx="11" fill="#fff" stroke="#2F6B57" stroke-width="2"/><text x="150" y="162" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Belt</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="11">
+        <rect x="540" y="134" width="86" height="40" rx="9" fill="#fff" stroke="#D6492F"/><text x="583" y="159" text-anchor="middle" fill="#1B2A33">Diner</text>
+        <rect x="636" y="134" width="86" height="40" rx="9" fill="#fff" stroke="#D6492F"/><text x="679" y="159" text-anchor="middle" fill="#1B2A33">Diner</text>
+        <rect x="588" y="190" width="86" height="40" rx="9" fill="#fff" stroke="#D6492F"/><text x="631" y="215" text-anchor="middle" fill="#1B2A33">Diner</text>
+      </g>
+      <text x="150" y="206" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">self.belt = Belt()</text>
+      <text x="150" y="226" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">(one attribute)</text>
+    </svg>
+    <figcaption>FIG 4 — Has-one is a single attribute; has-many is a list. The restaurant is built entirely from collaborating objects — no inheritance in sight.</figcaption>
+  </div></figure>
+
+  <div class="callout c-try"><span class="tag">▶ Run it</span>
+    <p><code>cd code/day3 &amp;&amp; python demo_day3.py</code> — watch a mixed menu report prep times polymorphically, an abstract class refuse to be built, and a restaurant assemble itself from a belt and diners.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 6 · 1:40</span>
+  <h2>Choosing: is-a or has-a?</h2>
+  <p>A quick test that almost always works: say the relationship out loud. If "<em>X is a Y</em>" is true and X genuinely behaves as a kind of Y, inheritance fits. If you'd more naturally say "<em>X has a Y</em>" or "<em>X uses a Y</em>", reach for composition. When in doubt, prefer composition — it's more flexible and avoids the inheritance traps.</p>
+  <table class="tbl">
+    <thead><tr><th>Relationship</th><th>Reads best as</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Dessert &amp; MenuItem</td><td>a dessert <em>is a</em> menu item</td><td>inheritance</td></tr>
+      <tr><td>Roll &amp; MenuItem</td><td>a roll <em>is a</em> menu item</td><td>inheritance</td></tr>
+      <tr><td>Plate &amp; dish</td><td>a plate <em>has a</em> dish</td><td>composition</td></tr>
+      <tr><td>Restaurant &amp; Belt</td><td>a restaurant <em>has a</em> belt</td><td>composition (has-one)</td></tr>
+      <tr><td>Diner &amp; plates</td><td>a diner <em>has many</em> plates</td><td>composition (has-many)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Recap · 1:55</span>
+  <h2>What you built today</h2>
+  <div class="snap">
+    <h3>🍣 The codebase, end of Day 3</h3>
+    <ul>
+      <li><code>sushi/menu.py</code> — an abstract <code>MenuItem</code> with <code>Nigiri</code>, <code>Roll</code>, <code>Dessert</code> subclasses</li>
+      <li><code>sushi/plate.py</code> — refactored to <em>compose</em> a dish (has-a), with dish-building constructors</li>
+      <li><code>sushi/restaurant.py</code> — <code>Diner</code> (has-many plates) and <code>Restaurant</code> (has-a belt, has-many diners)</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">Run it: <code>cd code/day3 &amp;&amp; python demo_day3.py</code></p>
+  </div>
+  <div class="grid2">
+    <div class="callout c-key" style="margin-top:.6em"><span class="tag">◆ The five things to keep</span>
+      <p style="margin:0">① inheritance is "is-a"; call <code>super().__init__()</code> · ② polymorphism = same call, many types · ③ an ABC + <code>@abstractmethod</code> is an enforceable contract · ④ combining two traits into class names is the over-inheritance smell · ⑤ composition (has-a / has-many) assembles objects from parts — prefer it when unsure.</p>
+    </div>
+    <div class="callout c-stephen" style="margin-top:.6em"><span class="tag">▣ Where we're heading</span>
+      <p style="margin:0"><b>Day 4 — A Restaurant That Lasts.</b> <code>@property</code> for computed and validated attributes, <code>@dataclass</code> to delete boilerplate, the SOLID principles in practice, and a full simulator run where happy-hour pricing flips at 4pm.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Practice</span>
+  <h2>Exercises</h2>
+  <p class="lead">In <code>exercises/day3_exercises.py</code>. Solutions in the Appendix and <code>exercises/solutions.py</code>.</p>
+  <div class="ex"><div class="h"><span class="lvl warm">Warm-up</span> 1 · Polymorphism</div><p>Put three different <code>MenuItem</code> subclasses in a list and print each one's <code>.label()</code> and <code>.prep_seconds()</code>. Notice the loop is identical regardless of type.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 2 · Extend without editing</div><p>Add a <code>Sashimi</code> subclass (allergens <code>["fish"]</code>, prep 25s). Drop it into the same list — nothing else changes. That's the Open/Closed feeling we formalize tomorrow.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 3 · The contract bites</div><p>Try to instantiate <code>MenuItem</code> directly, and a subclass that forgets <code>prep_seconds()</code>. Catch and print both <code>TypeError</code>s.</p></div>
+  <div class="ex"><div class="h"><span class="lvl chal">Challenge</span> 4 · Refactor the trap</div><p>Explain in a comment why <code>class GoldNigiriPlate(Plate)</code> is a mistake, then express the same intent with composition (a <code>Plate</code> holding a <code>Nigiri</code> with <code>color="gold"</code>).</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 5 · Busiest diner</div><p>Add <code>Restaurant.busiest_diner()</code> returning the diner with the most plates, using <code>max()</code> with a <code>key</code>.</p></div>
+  <div class="ex"><div class="h"><span class="lvl think">Judgement</span> 6 · is-a or has-a</div><p>Classify each: (a) Dessert/MenuItem (b) Restaurant/Belt (c) Diner/Plate (d) Roll/MenuItem. One line each.</p></div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Reference</span>
+  <h2>Chapter vocabulary</h2>
+  <div class="vocab">
+    <div class="vc"><div class="term">inheritance</div><div class="def">A subclass derives data and behavior from a base class. The "is-a" relationship.</div></div>
+    <div class="vc"><div class="term">subclass / base class</div><div class="def">The derived class and the class it inherits from (also "parent"/"child" or "superclass").</div></div>
+    <div class="vc"><div class="term"><code>super()</code></div><div class="def">A handle on the base class, used to call its methods — most often <code>super().__init__(...)</code>.</div></div>
+    <div class="vc"><div class="term">polymorphism</div><div class="def">Calling the same method on different types and each responding in its own way — no <code>if</code>-by-type needed.</div></div>
+    <div class="vc"><div class="term">abstract base class (ABC)</div><div class="def">A class (subclassing <code>ABC</code>) that can't be instantiated and defines methods subclasses must implement.</div></div>
+    <div class="vc"><div class="term"><code>@abstractmethod</code></div><div class="def">Marks a method that every concrete subclass must override, or it too stays abstract.</div></div>
+    <div class="vc"><div class="term">composition</div><div class="def">Building an object out of other objects it holds as attributes. The "has-a" relationship.</div></div>
+    <div class="vc"><div class="term">has-one / has-many</div><div class="def">Composition via a single attribute (has-one) or a collection like a list (has-many).</div></div>
+    <div class="vc"><div class="term">over-inheritance</div><div class="def">Reaching for subclasses to encode independent traits, causing a combinatorial explosion of classes.</div></div>
+    <div class="vc"><div class="term">is-a vs has-a</div><div class="def">The core design test: inheritance for genuine "is-a"; composition for "has-a"/"uses-a".</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Check yourself</span>
+  <h2>Quiz</h2>
+  <p class="lead">Tap an answer to reveal the explanation.</p>
+  <div class="quiz" id="quiz">
+    <div class="q" data-correct="1"><div class="qh">1. <code>Nigiri</code> and <code>MenuItem</code> should be related by…</div>
+      <button class="opt">composition</button><button class="opt">inheritance (a nigiri is-a menu item)</button><button class="opt">neither</button><button class="opt">a dict</button>
+      <div class="fb"><b>Inheritance.</b> A nigiri genuinely <em>is a</em> kind of menu item.</div></div>
+    <div class="q" data-correct="2"><div class="qh">2. What does <code>super().__init__(...)</code> do?</div>
+      <button class="opt">Creates a subclass</button><button class="opt">Makes the class abstract</button><button class="opt">Runs the base class's initializer so you don't repeat it</button><button class="opt">Deletes the parent</button>
+      <div class="fb"><b>Runs the base setup.</b> Reuse the parent's <code>__init__</code> and then add subclass-specific bits.</div></div>
+    <div class="q" data-correct="0"><div class="qh">3. Trying <code>MenuItem("x")</code> raises <code>TypeError</code> because…</div>
+      <button class="opt">it's abstract (has an unimplemented <code>@abstractmethod</code>)</button><button class="opt">the name is wrong</button><button class="opt">it has no allergens</button><button class="opt">it's missing <code>__repr__</code></button>
+      <div class="fb"><b>It's abstract.</b> A class with an unimplemented abstract method can't be instantiated.</div></div>
+    <div class="q" data-correct="3"><div class="qh">4. <code>GoldNigiriPlate</code>, <code>RedRollPlate</code>, … is a sign of…</div>
+      <button class="opt">good design</button><button class="opt">missing ABCs</button><button class="opt">too few classes</button><button class="opt">over-inheritance; use composition instead</button>
+      <div class="fb"><b>Over-inheritance.</b> Two independent traits belong in data (a dish + a color), not class names.</div></div>
+    <div class="q" data-correct="1"><div class="qh">5. A <code>Restaurant</code> and its single <code>Belt</code> is…</div>
+      <button class="opt">inheritance</button><button class="opt">composition, has-one</button><button class="opt">composition, has-many</button><button class="opt">polymorphism</button>
+      <div class="fb"><b>Has-one composition.</b> The restaurant <em>has a</em> belt as one attribute.</div></div>
+    <div class="q" data-correct="2"><div class="qh">6. The safest default when you're unsure is…</div>
+      <button class="opt">deep inheritance</button><button class="opt">multiple inheritance</button><button class="opt">composition</button><button class="opt">a global variable</button>
+      <div class="fb"><b>Composition.</b> It's more flexible and sidesteps the classic inheritance traps.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal" id="appendix">
+  <span class="secnum">Appendix</span>
+  <h2>Answer keys</h2>
+  <details class="appx"><summary>Exercise answer key (1–6)</summary><div class="body akey">
+    <h4>2 · Extend without editing</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>class Sashimi(MenuItem):
+    def __init__(self, fish):
+        super().__init__(f"{fish} Sashimi", allergens=["fish"])
+        self.fish = fish
+    def prep_seconds(self):
+        return 25</code></pre></div>
+    <h4>3 · The contract bites</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>try:
+    MenuItem("mystery")
+except TypeError as e:
+    print(type(e).__name__)          # abstract base -> TypeError
+
+class BadItem(MenuItem):             # forgets prep_seconds()
+    pass
+try:
+    BadItem("oops")
+except TypeError as e:
+    print(type(e).__name__)          # still abstract -> TypeError</code></pre></div>
+    <h4>4 · Refactor the trap</h4>
+    <p><code>class GoldNigiriPlate(Plate)</code> bakes two independent traits (a dish and a color) into a class name, forcing one class per combination. Compose instead: <code>Plate(Nigiri("Toro"), "gold")</code>. One class; the variety lives in data.</p>
+    <h4>5 · Busiest diner</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>def busiest_diner(self):
+    return max(self.diners, key=lambda d: len(d.tray))</code></pre></div>
+    <h4>6 · is-a or has-a</h4>
+    <p>(a) inheritance — dessert <em>is a</em> menu item. (b) composition — restaurant <em>has a</em> belt. (c) composition — diner <em>has</em> plates. (d) inheritance — roll <em>is a</em> menu item.</p>
+  </div></details>
+  <details class="appx"><summary>Quiz answer key (1–6)</summary><div class="body akey">
+    <p><b>1.</b> inheritance. <b>2.</b> runs the base class's initializer. <b>3.</b> it's abstract. <b>4.</b> over-inheritance — use composition. <b>5.</b> has-one composition. <b>6.</b> composition.</p>
+  </div></details>
+</section>
+
+</main>
+
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next"><span class="arrow">→</span>
+      <div><b>Next: Day 4 — A Restaurant That Lasts · Properties, Dataclasses &amp; SOLID.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem"><code>@property</code> for computed &amp; validated attributes, <code>@dataclass</code> to kill boilerplate, the SOLID principles in practice, and a full simulator run with happy-hour pricing at 4pm.</span></div>
+    </div>
+    <p class="fineprint"><b>About this course.</b> A self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python"</em> (Real Python), rebuilt around a sushi-conveyor simulator with the same 2-hours-per-day, Monday–Friday shape and the "store data, do stuff; let the code ask for each concept" approach from <em>The Python Coding Stack</em>. For personal study; all credit for the original curriculum belongs to Stephen Gruppetta and Real Python.</p>
+    <p class="fineprint">🍣 Day 3 of 5 · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

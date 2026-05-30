@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Object-Oriented Python — The Conveyor-Belt Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F; --sumi:#14202A;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --gold:#C8922B; --indigo:#28506E; --plum:#5A3A8E;
+  --line:rgba(27,42,51,.13); --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45); --maxw:920px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--washi);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.72;
+  background-image:radial-gradient(rgba(27,42,51,.035) 1px,transparent 1.4px);background-size:22px 22px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:1.8em 0 .4em}
+h3{font-size:1.2rem;font-weight:600;margin:0}
+a{color:var(--vermilion-deep);text-underline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;font-size:.85em;background:rgba(214,73,47,.09);color:var(--vermilion-deep);padding:.08em .38em;border-radius:5px;font-weight:600}
+.jp{font-family:"Yuji Syuku",serif}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(251,246,236,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .row{max-width:var(--maxw);margin:0 auto;padding:11px 26px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Fraunces";font-weight:600;font-size:.95rem}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 14%,var(--vermilion) 16% 60%,var(--vermilion-deep) 62%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint);font-family:"Newsreader";font-weight:400}
+.hero{position:relative;overflow:hidden;padding:60px 0 36px;background:linear-gradient(180deg,#fff8ec,var(--washi) 92%);border-bottom:1px solid var(--line)}
+.hero .jpmark{position:absolute;right:-6px;top:0;font-size:clamp(5rem,18vw,11rem);color:rgba(214,73,47,.10);font-family:"Yuji Syuku";writing-mode:vertical-rl;pointer-events:none}
+.kicker{font-family:"JetBrains Mono";font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--vermilion-deep);font-weight:600;margin-bottom:10px}
+.hero h1{font-size:clamp(2.6rem,8vw,4.6rem);margin:.05em 0 .15em;line-height:.97}
+.hero .sub{font-family:"Fraunces";font-weight:600;font-size:clamp(1.15rem,3.2vw,1.6rem);color:var(--nori-deep);margin:.1em 0 .5em}
+.hero p{font-size:1.12rem;max-width:36em;color:var(--ink-soft)}
+.metachips{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:"JetBrains Mono";font-size:.74rem;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--ink-soft)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+.beltfig{margin:34px 0 0;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.lead{font-size:1.14rem;color:var(--ink-soft)}
+.days{display:grid;gap:16px;margin:1.4em 0}
+.daycard{display:grid;grid-template-columns:84px 1fr auto;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:.16s;position:relative;overflow:hidden}
+.daycard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--vermilion)}
+.daycard .badge{width:72px;height:72px;border-radius:14px;display:grid;place-items:center;color:#fff;font-family:"Fraunces";font-weight:900}
+.daycard .badge .n{font-size:1.7rem;line-height:1}
+.daycard .badge .l{font-size:.6rem;font-family:"JetBrains Mono";letter-spacing:.1em;opacity:.9;margin-top:2px}
+.daycard h3{font-size:1.18rem}
+.daycard .topic{font-family:"Fraunces";font-weight:600;color:var(--nori-deep);font-size:.92rem;margin:1px 0 4px}
+.daycard p{margin:0;font-size:.95rem;color:var(--ink-soft)}
+.daycard .go{font-family:"JetBrains Mono";font-size:.72rem;font-weight:600;color:var(--vermilion-deep);white-space:nowrap}
+.d1{background:var(--vermilion)} .d2{background:var(--indigo)} .d3{background:var(--nori)} .d4{background:var(--plum)} .d5{background:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1.2em 0}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.daycard{grid-template-columns:64px 1fr}.daycard .go{display:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
+.panel h3{font-family:"Fraunces";margin-bottom:.4em}
+.panel ul{margin:.3em 0;padding-left:1.2em}
+.panel li{margin:.32em 0;font-size:.98rem;color:var(--ink-soft)}
+pre.tree{background:var(--sumi);color:#cfe0ea;border-radius:14px;padding:18px 20px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.8rem;line-height:1.6;box-shadow:var(--shadow-lg)}
+pre.tree .c{color:#6b8190}
+.callout{border-radius:14px;padding:18px 20px;margin:1.4em 0;background:#f0f6f2;border:1px solid rgba(47,107,87,.25);position:relative}
+.callout::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:14px 0 0 14px;background:var(--nori)}
+.callout .tag{font-family:"JetBrains Mono";font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--nori-deep);margin-bottom:6px;display:block}
+.callout p{margin:0}
+footer{margin-top:54px;border-top:1px solid var(--line);background:#fff8ec}
+footer .wrap{padding:30px 26px 56px}
+.fineprint{font-size:.84rem;color:var(--ink-faint);line-height:1.6}
+::selection{background:var(--salmon);color:var(--sumi)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="row">
+  <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+</div></div>
+
+<header class="hero">
+  <div class="jpmark">回転寿司</div>
+  <div class="wrap">
+    <div class="kicker">Self-paced · 5 days · 2 hours/day · Python 3.12+</div>
+    <h1>Object-Oriented<br>Python</h1>
+    <div class="sub">Master OOP by building a conveyor-belt sushi restaurant</div>
+    <p>A self-paced course that teaches object-oriented Python the way it should be learned — one strain at a time. You'll build a working <em>kaiten-zushi</em> simulator across five days, meeting each concept only when the code actually asks for it.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>5 rich lessons</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>complete codebase</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>exercises · quizzes · answer keys</span>
+      <span class="chip"><span class="ic" style="background:var(--gold)"></span>cheat sheet + AI skill</span>
+    </div>
+    <div class="beltfig">
+      <svg viewBox="0 0 880 150" role="img" aria-label="A conveyor belt of color-coded sushi plates">
+        <defs>
+          <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+          <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+        </defs>
+        <rect width="880" height="150" fill="url(#s)"/>
+        <rect x="0" y="86" width="880" height="40" fill="url(#b)"/>
+        <g stroke="#3a4d59" stroke-width="2"><line x1="120" y1="126" x2="120" y2="140"/><line x1="290" y1="126" x2="290" y2="140"/><line x1="450" y1="126" x2="450" y2="140"/><line x1="620" y1="126" x2="620" y2="140"/><line x1="790" y1="126" x2="790" y2="140"/></g>
+        <g id="plates">
+          <g class="plate" transform="translate(120,86)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#D6492F"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/><ellipse cx="-7" cy="-9" rx="12" ry="5" fill="#e7795a"/></g>
+          <g class="plate" transform="translate(290,86)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#28506E"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/><circle cx="-5" cy="-8" r="7" fill="#c0463a"/></g>
+          <g class="plate" transform="translate(450,86)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#2F6B57"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/><rect x="-14" y="-12" width="26" height="8" rx="2" fill="#f2c75b"/></g>
+          <g class="plate" transform="translate(620,86)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#5A3A8E"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#e8e1d2"/><circle cx="0" cy="-8" r="7" fill="#caa6f0"/></g>
+          <g class="plate" transform="translate(790,86)"><ellipse cx="0" cy="0" rx="50" ry="13" fill="#C8922B"/><ellipse cx="0" cy="-6" rx="34" ry="7" fill="#2b2b2b"/><ellipse cx="0" cy="-9" rx="18" ry="6" fill="#e9943f"/></g>
+        </g>
+        <text x="22" y="28" font-family="'JetBrains Mono',monospace" font-size="12" fill="#9aa6ab">the color of the plate is the price</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>The five days</h2>
+  <p class="lead">Each day is a self-contained lesson with maximum visuals, a runnable codebase, exercises, a vocabulary sheet, an interactive quiz, and a collapsible answer-key appendix.</p>
+  <div class="days">
+    <a class="daycard" href="Day-1-Classes-and-Instances.html">
+      <div class="badge d1"><span class="n">1</span><span class="l">MON</span></div>
+      <div><div class="topic">From Scribbles to Objects</div><h3>Classes &amp; Instances</h3>
+        <p><code>__init__</code> &amp; <code>self</code>, instance vs class attributes, the mutable-attribute trap, useful <code>__repr__</code>, and when a class beats a dict.</p></div>
+      <span class="go">open →</span>
+    </a>
+    <a class="daycard" href="Day-2-Methods-and-the-Data-Model.html">
+      <div class="badge d2"><span class="n">2</span><span class="l">TUE</span></div>
+      <div><div class="topic">The Day Python Clicks</div><h3>Methods &amp; the Data Model</h3>
+        <p>Three method flavors, <code>@classmethod</code> constructors, and the dunder methods that make a <code>Belt</code> behave like a native sequence.</p></div>
+      <span class="go">open →</span>
+    </a>
+    <a class="daycard" href="Day-3-Inheritance-and-Composition.html">
+      <div class="badge d3"><span class="n">3</span><span class="l">WED</span></div>
+      <div><div class="topic">A Real Restaurant Takes Shape</div><h3>Inheritance &amp; Composition</h3>
+        <p>Is-a vs has-a, abstract base classes, the over-inheritance trap, and has-one vs has-many composition.</p></div>
+      <span class="go">open →</span>
+    </a>
+    <a class="daycard" href="Day-4-Properties-Dataclasses-SOLID.html">
+      <div class="badge d4"><span class="n">4</span><span class="l">THU</span></div>
+      <div><div class="topic">A Restaurant That Lasts</div><h3>Properties, Dataclasses &amp; SOLID</h3>
+        <p><code>@property</code>, <code>@dataclass</code>, the SOLID principles, and a full simulator run with happy-hour pricing at 4pm.</p></div>
+      <span class="go">open →</span>
+    </a>
+    <a class="daycard" href="Day-5-Recap-and-QA.html">
+      <div class="badge d5"><span class="n">5</span><span class="l">FRI</span></div>
+      <div><div class="topic">Q&amp;A and Recap</div><h3>The Whole Week, One Map</h3>
+        <p>A full-week recap map, the questions everyone asks, applying the patterns to your own code, and a printable cheat sheet.</p></div>
+      <span class="go">open →</span>
+    </a>
+    <a class="daycard" href="Bonus-Extending-the-Simulator.html">
+      <div class="badge" style="background:linear-gradient(135deg,var(--vermilion),var(--plum))"><span class="n">★</span><span class="l">BONUS</span></div>
+      <div><div class="topic">After the Week</div><h3>Extending the Simulator</h3>
+        <p>Four real features, four design decisions: loyalty pricing (Open/Closed), an endless belt (generators), a kitchen scheduler, and saving a service to JSON.</p></div>
+      <span class="go">open →</span>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>What's included</h2>
+  <div class="grid2">
+    <div class="panel"><h3>📘 Five lessons</h3><ul>
+      <li>Polished, self-contained HTML — opens in any browser, works offline</li>
+      <li>Hand-built diagrams, syntax-highlighted code, callouts</li>
+      <li>Graduated exercises with worked solutions</li>
+      <li>Vocabulary sheets &amp; interactive quizzes</li>
+      <li>Answer keys in a collapsible appendix per day</li>
+    </ul></div>
+    <div class="panel"><h3>🍣 Complete codebase</h3><ul>
+      <li>A runnable sushi simulator that grows each day (<code>code/day1…day5</code>)</li>
+      <li>Every file verified on Python 3.12, no dependencies</li>
+      <li>The finished project in <code>code/day5/</code> to keep &amp; extend</li>
+      <li>A printable <code>CHEATSHEET.md</code></li>
+      <li>A bonus <code>python-oop</code> skill for AI coding assistants</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>The project you build</h2>
+  <p class="lead">A conveyor-belt sushi restaurant simulator. By Friday it cycles a belt of color-coded plates past seated diners and flips to happy-hour pricing at 4pm — all from one object that grew, clean, all week.</p>
+  <pre class="tree">code/day5/
+├── sushi/
+│   ├── menu.py        <span class="c"># MenuItem (ABC) + Nigiri / Roll / Dessert</span>
+│   ├── plate.py       <span class="c"># the Plate: state, data model, computed price property</span>
+│   ├── belt.py        <span class="c"># a custom sequence (len / index / iterate / contains / +)</span>
+│   ├── pricing.py     <span class="c"># PricingPolicy (ABC) + Standard / HappyHour — SOLID</span>
+│   └── restaurant.py  <span class="c"># Diner, Restaurant, @dataclass Order — composition + DIP</span>
+├── simulate.py        <span class="c"># the full service: happy hour flips at 4pm</span>
+├── CHEATSHEET.md      <span class="c"># the whole week on one page</span>
+└── README.md</pre>
+  <div class="callout"><span class="tag">▣ The teaching approach</span>
+    <p>Borrowed from Stephen Gruppetta's workshop: <em>you store data, and you do stuff with data.</em> Every concept — classes, dunders, inheritance, composition, properties, dataclasses, SOLID — arrives only when the code in front of you strains for it, never as a rule handed down from a slide.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Getting started</h2>
+  <div class="panel"><ul>
+    <li>Open <a href="Day-1-Classes-and-Instances.html"><b>Day 1</b></a> in your browser and read it like a code-along.</li>
+    <li>Keep <code>code/day1/</code> open in your editor; type the code yourself and run <code>python demo_day1.py</code>.</li>
+    <li>Do the exercises before peeking at the appendix. Move to the next day when you're ready.</li>
+    <li>Drop the <code>python-oop/</code> skill into your AI assistant to keep building in this style.</li>
+  </ul></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p class="fineprint"><b>About this course.</b> A self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python: Master OOP &amp; Write More Pythonic Code"</em> (Real Python), rebuilt around an original sushi-conveyor simulator with the same 2-hours-per-day, Monday–Friday structure. The pedagogy follows Stephen's writing at <em>The Python Coding Stack</em>. Created for personal study; all credit for the original curriculum and pedagogy belongs to Stephen Gruppetta and Real Python. The accompanying book is not reproduced here.</p>
+  <p class="fineprint" style="margin-top:14px">🍣 <span class="jp">回転寿司</span> · Object-Oriented Python · the conveyor-belt course · Python 3.12+</p>
+</div></footer>
+
+<script>
+(function(){
+  const plates=[...document.querySelectorAll('#plates .plate')]; if(!plates.length)return;
+  let xs=plates.map(p=>parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last=performance.now(); const span=1000, speed=30;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){const dt=(now-last)/1000;last=now;
+    for(let i=0;i<plates.length;i++){xs[i]-=speed*dt;if(xs[i]<-70)xs[i]+=span;
+      plates[i].setAttribute('transform',`translate(${xs[i].toFixed(1)},86)`);}
+    if(!reduce)requestAnimationFrame(frame);}
+  if(!reduce)requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

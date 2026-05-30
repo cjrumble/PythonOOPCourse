@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 · The Day Python Clicks — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Day 2 / 5</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">回転</div>
+  <div class="wrap">
+    <div class="kicker">Tuesday · Session 2 · 2 hours</div>
+    <h1>The Day<br>Python Clicks</h1>
+    <div class="sub">Methods &amp; the Data Model</div>
+    <p class="promise">Yesterday a plate <em>stored</em> data. Today it <em>does stuff</em> — and we teach our classes to speak Python's own language so a belt of plates loops, indexes, sorts and prints like a native list. This is the lesson where OOP stops feeling bolted-on and starts feeling like home.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>Build: the <b>Belt</b> sequence</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>3 method flavors</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>dunder methods</span>
+    </div>
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 220" role="img" aria-label="Python syntax wiring into a belt of plates">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+          </defs>
+          <rect width="880" height="220" fill="url(#sky)"/>
+          <rect x="0" y="150" width="880" height="44" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2">
+            <line x1="20" y1="194" x2="20" y2="208"/><line x1="120" y1="194" x2="120" y2="208"/><line x1="220" y1="194" x2="220" y2="208"/><line x1="320" y1="194" x2="320" y2="208"/><line x1="420" y1="194" x2="420" y2="208"/><line x1="520" y1="194" x2="520" y2="208"/><line x1="620" y1="194" x2="620" y2="208"/><line x1="720" y1="194" x2="720" y2="208"/><line x1="820" y1="194" x2="820" y2="208"/>
+          </g>
+          <g id="plates">
+            <g class="plate" transform="translate(120,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#D6492F"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><ellipse cx="-8" cy="-9" rx="13" ry="6" fill="#e7795a"/></g>
+            <g class="plate" transform="translate(330,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#28506E"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><circle cx="-6" cy="-8" r="8" fill="#c0463a"/></g>
+            <g class="plate" transform="translate(540,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#2F6B57"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#e8e1d2"/><rect x="-16" y="-13" width="30" height="9" rx="2" fill="#f2c75b"/></g>
+            <g class="plate" transform="translate(750,150)"><ellipse cx="0" cy="0" rx="56" ry="15" fill="#C8922B"/><ellipse cx="0" cy="-6" rx="40" ry="9" fill="#2b2b2b"/><ellipse cx="0" cy="-9" rx="20" ry="7" fill="#e9943f"/></g>
+          </g>
+          <g font-family="'JetBrains Mono',monospace" font-size="13" fill="#1B2A33">
+            <text x="40" y="48">len(belt)</text><text x="190" y="48">belt[0]</text><text x="330" y="48">for p in belt</text><text x="560" y="48">sorted(belt)</text><text x="720" y="48">x in belt</text>
+          </g>
+          <g stroke="#D6492F" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6">
+            <line x1="70" y1="56" x2="120" y2="132"/><line x1="215" y1="56" x2="330" y2="132"/><line x1="390" y1="56" x2="430" y2="132"/><line x1="610" y1="56" x2="600" y2="132"/><line x1="760" y1="56" x2="750" y2="132"/>
+          </g>
+        </svg>
+      </div>
+      <div class="beltcap">回転寿司 — today your own <code>Belt</code> answers to all of Python's built-in syntax.</div>
+    </div>
+  </div>
+</header>
+
+
+<main class="wrap">
+
+<section class="reveal">
+  <span class="secnum">Yesterday → today</span>
+  <h2>Where we are</h2>
+  <p class="lead">Day 1 gave us a <code>Plate</code> that <em>stores</em> data: an item, a color, a price from the shared board, and its own list of extras. Today is about the other half of the mindset — <strong>doing stuff with data</strong> — and about a quietly magical idea: your own classes can plug straight into Python's built-in syntax.</p>
+  <div class="callout c-stephen">
+    <span class="tag">▣ The "click"</span>
+    <p>Most people meet OOP as a pile of rules. The day it <em>clicks</em> is the day you realize <code>len()</code>, <code>[]</code>, <code>for</code>, <code>in</code>, <code>==</code>, <code>&lt;</code> and <code>+</code> are not built into the language for lists and strings only — they're hooks, and your classes can answer them. You stop learning new syntax and start teaching your objects the syntax you already know.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Today's 2 hours</span>
+  <h2>The plan</h2>
+  <div class="timeline">
+    <div class="tl"><span class="t">0:00–0:20</span><span class="d"><b>Three flavors of method.</b> Instance, class, and static — what each one receives and why.</span></div>
+    <div class="tl"><span class="t">0:20–0:45</span><span class="d"><b>Alternate constructors.</b> <code>@classmethod</code> gives you many tidy doors into one object.</span></div>
+    <div class="tl"><span class="t">0:45–1:05</span><span class="d"><b>The data model.</b> Dunder methods are how your object talks to Python. <code>__str__</code> vs <code>__repr__</code>.</span></div>
+    <div class="tl"><span class="t">1:05–1:30</span><span class="d"><b>Equality &amp; ordering.</b> <code>__eq__</code>, the <code>__hash__</code> rule, and <code>__lt__</code> for sorting.</span></div>
+    <div class="tl"><span class="t">1:30–1:50</span><span class="d"><b>Build a sequence.</b> The <code>Belt</code> class: <code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code>, <code>__contains__</code>, <code>__add__</code>.</span></div>
+    <div class="tl"><span class="t">1:50–2:00</span><span class="d"><b>Recap + exercises.</b></span></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <span class="secnum">Learning objectives</span>
+  <h2>What you'll be able to do</h2>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Choose between an <b>instance</b>, <b>class</b>, and <b>static</b> method — and say what each receives.</span></li>
+    <li><span class="num">2</span><span>Offer <b>alternate constructors</b> with <code>@classmethod</code> returning <code>cls(...)</code>.</span></li>
+    <li><span class="num">3</span><span>Explain that <b>dunder methods</b> are Python's hooks, and write <code>__str__</code> vs <code>__repr__</code>.</span></li>
+    <li><span class="num">4</span><span>Implement <code>__eq__</code> + <code>__hash__</code> together, and <code>__lt__</code> for sorting.</span></li>
+    <li><span class="num">5</span><span>Make a class behave like a <b>native sequence</b> with the container dunders.</span></li>
+  </ul>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 1 · 0:00</span>
+  <h2>Three flavors of method</h2>
+  <p>A method is just a function defined inside a class. But Python has three flavors, and the difference is entirely about <em>what gets handed in automatically</em>.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Three method flavors and what each receives">
+      <g font-family="'JetBrains Mono',monospace">
+        <rect x="20" y="30" width="230" height="190" rx="14" fill="#fff" stroke="#D6492F" stroke-width="2"/>
+        <text x="135" y="58" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#D6492F">instance method</text>
+        <text x="135" y="84" text-anchor="middle" font-size="12" fill="#46585F">def add_extra(self, …)</text>
+        <rect x="50" y="100" width="170" height="34" rx="8" fill="#fff3ef"/><text x="135" y="122" text-anchor="middle" font-size="12" fill="#B23A24">receives: self</text>
+        <text x="135" y="160" text-anchor="middle" font-size="11" fill="#46585F">the one plate</text>
+        <text x="135" y="180" text-anchor="middle" font-size="11" fill="#46585F">acts on THIS object</text>
+        <text x="135" y="206" text-anchor="middle" font-size="11" fill="#7E8B8F">salmon.add_extra("wasabi")</text>
+
+        <rect x="265" y="30" width="230" height="190" rx="14" fill="#fff" stroke="#28506E" stroke-width="2"/>
+        <text x="380" y="58" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#28506E">@classmethod</text>
+        <text x="380" y="84" text-anchor="middle" font-size="12" fill="#46585F">def from_order(cls, …)</text>
+        <rect x="295" y="100" width="170" height="34" rx="8" fill="#f1f6fa"/><text x="380" y="122" text-anchor="middle" font-size="12" fill="#28506E">receives: cls</text>
+        <text x="380" y="160" text-anchor="middle" font-size="11" fill="#46585F">the class itself</text>
+        <text x="380" y="180" text-anchor="middle" font-size="11" fill="#46585F">often BUILDS a new one</text>
+        <text x="380" y="206" text-anchor="middle" font-size="11" fill="#7E8B8F">Plate.from_order("gold:Toro")</text>
+
+        <rect x="510" y="30" width="230" height="190" rx="14" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+        <text x="625" y="58" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="16" fill="#2F6B57">@staticmethod</text>
+        <text x="625" y="84" text-anchor="middle" font-size="12" fill="#46585F">def format_money(amt)</text>
+        <rect x="540" y="100" width="170" height="34" rx="8" fill="#eef6f1"/><text x="625" y="122" text-anchor="middle" font-size="12" fill="#22513f">receives: nothing</text>
+        <text x="625" y="160" text-anchor="middle" font-size="11" fill="#46585F">no self, no cls</text>
+        <text x="625" y="180" text-anchor="middle" font-size="11" fill="#46585F">a tidy related helper</text>
+        <text x="625" y="206" text-anchor="middle" font-size="11" fill="#7E8B8F">Plate.format_money(12.5)</text>
+      </g>
+    </svg>
+    <figcaption>FIG 1 — The only real difference is the automatic first argument: the instance (<code>self</code>), the class (<code>cls</code>), or nothing at all.</figcaption>
+  </div></figure>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    # ... __init__ as before ...
+
+    def add_extra(self, extra):            # INSTANCE: needs the plate
+        self.extras.append(extra)
+        return self                        # return self -> chainable
+
+    @classmethod
+    def from_order(cls, text):             # CLASS: builds a new plate
+        color, _, item = text.partition(":")
+        return cls(item.strip(), color.strip())
+
+    @staticmethod
+    def format_money(amount, currency="$"):  # STATIC: pure helper
+        return f"{currency}{amount:.2f}"</code></pre></div>
+
+  <div class="callout c-key"><span class="tag">◆ Key idea</span>
+    <p>Ask "what does this method <em>need</em>?" Needs a particular object → <b>instance method</b> (<code>self</code>). Needs the class, usually to build an instance → <b>classmethod</b> (<code>cls</code>). Needs neither but belongs here for tidiness → <b>staticmethod</b>.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 2 · 0:20</span>
+  <h2>Alternate constructors — many doors, one object</h2>
+  <p>Your <code>__init__</code> is one way to build a plate. But real data arrives in many shapes: a kitchen ticket string, just a fish name, a row from a file. Rather than cram every case into <code>__init__</code>, you add <code>@classmethod</code> constructors that each prepare the arguments and call <code>cls(...)</code>.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Several alternate constructors funneling into one Plate">
+      <defs><marker id="arc2" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#28506E"/></marker></defs>
+      <g font-family="'JetBrains Mono',monospace" font-size="12">
+        <rect x="20" y="24" width="250" height="36" rx="9" fill="#fff" stroke="#28506E"/><text x="36" y="47" fill="#1B2A33">Plate("Salmon Nigiri", "red")</text>
+        <rect x="20" y="92" width="250" height="36" rx="9" fill="#fff" stroke="#28506E"/><text x="36" y="115" fill="#1B2A33">Plate.nigiri("Salmon")</text>
+        <rect x="20" y="160" width="250" height="36" rx="9" fill="#fff" stroke="#28506E"/><text x="36" y="183" fill="#1B2A33">Plate.from_order("red:Salmon…")</text>
+      </g>
+      <g stroke="#28506E" stroke-width="1.8" fill="none" marker-end="url(#arc2)">
+        <path d="M270 42 C 380 42, 400 100, 470 112"/>
+        <path d="M270 110 L 470 113"/>
+        <path d="M270 178 C 380 178, 400 124, 470 116"/>
+      </g>
+      <rect x="475" y="78" width="260" height="74" rx="14" fill="#1B2A33"/>
+      <ellipse cx="605" cy="104" rx="42" ry="11" fill="#D6492F"/><ellipse cx="605" cy="100" rx="28" ry="6" fill="#e8e1d2"/>
+      <text x="605" y="138" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="15" fill="#fff">one Plate object</text>
+    </svg>
+    <figcaption>FIG 2 — Each classmethod massages its inputs, then calls <code>cls(...)</code>. Using <code>cls</code> (not <code>Plate</code>) means subclasses get the right type for free.</figcaption>
+  </div></figure>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ Use <code>cls</code>, not the class name</span>
+    <p>Inside a classmethod, write <code>return cls(...)</code>, not <code>return Plate(...)</code>. If someone later subclasses <code>Plate</code>, <code>cls</code> will be that subclass and the alternate constructor keeps working. Hard-coding <code>Plate</code> quietly breaks inheritance.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 3 · 0:45</span>
+  <h2>The data model: how your object talks to Python</h2>
+  <p>When you write <code>len(x)</code>, Python actually calls <code>x.__len__()</code>. When you write <code>a == b</code>, it calls <code>a.__eq__(b)</code>. These double-underscore methods — "dunders" — are the hooks Python checks. Implement them and your class answers to the language's own syntax.</p>
+
+  <table class="tbl">
+    <thead><tr><th>You write</th><th>Python calls</th><th>So your class can…</th></tr></thead>
+    <tbody>
+      <tr><td><code>repr(x)</code> / debugger</td><td><code>x.__repr__()</code></td><td>describe itself precisely</td></tr>
+      <tr><td><code>print(x)</code> / <code>str(x)</code></td><td><code>x.__str__()</code></td><td>show friendly text</td></tr>
+      <tr><td><code>a == b</code></td><td><code>a.__eq__(b)</code></td><td>define what "equal" means</td></tr>
+      <tr><td><code>a &lt; b</code>, <code>sorted(xs)</code></td><td><code>a.__lt__(b)</code></td><td>define an order</td></tr>
+      <tr><td><code>len(x)</code></td><td><code>x.__len__()</code></td><td>report a length</td></tr>
+      <tr><td><code>x[i]</code>, <code>x[1:3]</code></td><td><code>x.__getitem__(i)</code></td><td>be indexed &amp; sliced</td></tr>
+      <tr><td><code>for i in x</code></td><td><code>x.__iter__()</code></td><td>be looped over</td></tr>
+      <tr><td><code>y in x</code></td><td><code>x.__contains__(y)</code></td><td>answer membership</td></tr>
+      <tr><td><code>a + b</code></td><td><code>a.__add__(b)</code></td><td>define addition</td></tr>
+    </tbody>
+  </table>
+  <div class="callout c-stephen"><span class="tag">▣ Stephen's framing</span>
+    <p>I like to think of dunders as the object's <em>plumbing</em> — the low-level fittings that let it connect to the rest of Python. You rarely call them directly; you let the language call them for you. Your job is just to fit the right pipe.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 4 · 0:50</span>
+  <h2><code>__str__</code> vs <code>__repr__</code></h2>
+  <p>Both turn an object into text, for two different audiences. <code>__repr__</code> is for <em>you</em>, the developer — precise and unambiguous, ideally code-like. <code>__str__</code> is for the <em>end user</em> — friendly and readable. If you only write one, write <code>__repr__</code>; <code>str()</code> falls back to it.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>    def __repr__(self):                       # for developers
+        extras = f" + {', '.join(self.extras)}" if self.extras else ""
+        return (f"Plate(item={self.item!r}, color={self.color!r}, "
+                f"price={self.currency}{self.price:.2f}{extras})")
+
+    def __str__(self):                        # for diners
+        extras = f" (+{', '.join(self.extras)})" if self.extras else ""
+        return f"{self.item} on a {self.color} plate{extras} — {self.format_money(self.price)}"</code></pre></div>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">terminal</span><span class="lang">output</span></div>
+<pre class="code out"><code>&gt;&gt;&gt; print(salmon)     # uses __str__
+Salmon Nigiri on a red plate (+wasabi) — $2.50
+&gt;&gt;&gt; salmon            # uses __repr__
+Plate(item='Salmon Nigiri', color='red', price=$2.50 + wasabi)</code></pre></div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 5 · 1:05</span>
+  <h2>Equality, hashing, and ordering</h2>
+  <p>By default, <code>a == b</code> is only true when they're the <em>same object</em>. But two plates carrying Salmon Nigiri on a red plate are surely "the same"? We decide that, with <code>__eq__</code>:</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/plate.py</span><span class="lang">python</span></div>
+<pre class="code"><code>    def __eq__(self, other):
+        if not isinstance(other, Plate):
+            return NotImplemented          # let Python try the other side
+        return (self.item, self.color) == (other.item, other.color)
+
+    def __hash__(self):
+        return hash((self.item, self.color))   # MUST match __eq__'s fields
+
+    def __lt__(self, other):
+        if not isinstance(other, Plate):
+            return NotImplemented
+        return self.price &lt; other.price        # cheaper sorts first</code></pre></div>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Equality versus identity, and set deduplication">
+      <g font-family="'JetBrains Mono',monospace" font-size="12">
+        <rect x="40" y="40" width="180" height="80" rx="12" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+        <text x="130" y="66" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">x</text>
+        <text x="130" y="90" text-anchor="middle" fill="#46585F">Tamago / green</text>
+        <text x="130" y="108" text-anchor="middle" fill="#7E8B8F">id 0xAA</text>
+        <rect x="280" y="40" width="180" height="80" rx="12" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+        <text x="370" y="66" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">y</text>
+        <text x="370" y="90" text-anchor="middle" fill="#46585F">Tamago / green</text>
+        <text x="370" y="108" text-anchor="middle" fill="#7E8B8F">id 0xBB</text>
+      </g>
+      <text x="250" y="150" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="13" fill="#22513f">x == y  →  True   (same value)</text>
+      <text x="250" y="172" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="13" fill="#B23A24">x is y  →  False  (different objects)</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="12">
+        <rect x="520" y="55" width="210" height="110" rx="12" fill="#0e1820"/>
+        <text x="625" y="80" text-anchor="middle" fill="#9aa6ab" font-size="11">{x, y}  becomes…</text>
+        <ellipse cx="625" cy="118" rx="40" ry="11" fill="#2F6B57"/><ellipse cx="625" cy="114" rx="26" ry="6" fill="#e8e1d2"/>
+        <text x="625" y="150" text-anchor="middle" fill="#7fd1c2">len == 1</text>
+      </g>
+    </svg>
+    <figcaption>FIG 3 — With <code>__eq__</code> + <code>__hash__</code> agreeing, equal plates collapse to one in a set. Define them together or you'll get baffling set/dict behavior.</figcaption>
+  </div></figure>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ The <code>__eq__</code> / <code>__hash__</code> rule</span>
+    <p>Define <code>__eq__</code> and Python makes your class <em>unhashable</em> unless you also define <code>__hash__</code> — because two "equal" objects must hash the same to behave in sets and dicts. Always hash the <em>same fields</em> you compare. (Returning <code>NotImplemented</code> for unknown types lets Python try the other operand, rather than crashing.)</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Section 6 · 1:30 · the build</span>
+  <h2>Make a class behave like a sequence: the <code>Belt</code></h2>
+  <p>Now the payoff. A <code>Belt</code> holds plates. We could use a bare list — but by fitting a few container dunders, our own class answers to <em>all</em> of Python's sequence syntax.</p>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/belt.py</span><span class="lang">python</span></div>
+<pre class="code"><code>from sushi.plate import Plate
+
+class Belt:
+    def __init__(self, plates=None):
+        self.plates = list(plates) if plates is not None else []
+
+    def add(self, plate):
+        self.plates.append(plate)
+        return self
+
+    def total(self):
+        return sum(plate.price for plate in self.plates)
+
+    def __len__(self):                 # len(belt)
+        return len(self.plates)
+
+    def __getitem__(self, index):      # belt[0]  AND  belt[1:3]
+        if isinstance(index, slice):
+            return Belt(self.plates[index])   # a slice of a Belt is a Belt
+        return self.plates[index]
+
+    def __iter__(self):                # for plate in belt
+        return iter(self.plates)
+
+    def __contains__(self, needle):    # plate in belt  /  "Tamago" in belt
+        if isinstance(needle, Plate):
+            return needle in self.plates
+        return any(plate.item == needle for plate in self.plates)
+
+    def __add__(self, other):          # belt_a + belt_b
+        if not isinstance(other, Belt):
+            return NotImplemented
+        return Belt(self.plates + other.plates)
+
+    def __str__(self):
+        return f"Belt of {len(self)} plates — total {Plate.format_money(self.total())}"</code></pre></div>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Python syntax mapping to Belt dunder methods">
+      <defs><marker id="arm" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#D6492F"/></marker></defs>
+      <text x="120" y="28" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#7E8B8F">you write</text>
+      <text x="600" y="28" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#7E8B8F">Belt answers</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="12.5">
+        <text x="30" y="62" fill="#1B2A33">len(belt)</text>      <text x="470" y="62" fill="#2F6B57">__len__</text>
+        <text x="30" y="96" fill="#1B2A33">belt[2]</text>        <text x="470" y="96" fill="#2F6B57">__getitem__</text>
+        <text x="30" y="130" fill="#1B2A33">belt[1:3]</text>      <text x="470" y="130" fill="#2F6B57">__getitem__ (slice)</text>
+        <text x="30" y="164" fill="#1B2A33">for p in belt</text>  <text x="470" y="164" fill="#2F6B57">__iter__</text>
+        <text x="30" y="198" fill="#1B2A33">"Toro" in belt</text> <text x="470" y="198" fill="#2F6B57">__contains__</text>
+        <text x="30" y="232" fill="#1B2A33">b1 + b2</text>        <text x="470" y="232" fill="#2F6B57">__add__</text>
+      </g>
+      <g stroke="#D6492F" stroke-width="1.5" fill="none" marker-end="url(#arm)" opacity=".75">
+        <line x1="190" y1="58" x2="460" y2="58"/><line x1="190" y1="92" x2="460" y2="92"/>
+        <line x1="190" y1="126" x2="460" y2="126"/><line x1="190" y1="160" x2="460" y2="160"/>
+        <line x1="190" y1="194" x2="460" y2="194"/><line x1="190" y1="228" x2="460" y2="228"/>
+      </g>
+    </svg>
+    <figcaption>FIG 4 — The "click", made literal: each piece of built-in syntax routes to a method you wrote. And because <code>Plate</code> has <code>__lt__</code>, <code>sorted(belt)</code> works for free.</figcaption>
+  </div></figure>
+
+  <div class="callout c-try"><span class="tag">▶ Run it</span>
+    <p><code>cd code/day2 &amp;&amp; python demo_day2.py</code> — you'll see <code>len(belt)</code>, indexing, slicing (a slice gives back a <code>Belt</code>!), iteration, <code>in</code>, <code>sorted()</code>, and <code>belt + more</code> all working on a class you wrote this morning.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Recap · 1:50</span>
+  <h2>What you built today</h2>
+  <div class="snap">
+    <h3>🍣 The codebase, end of Day 2</h3>
+    <ul>
+      <li><code>sushi/plate.py</code> — now with three method flavors, two alternate constructors, and a full data-model set (<code>__str__</code>, <code>__eq__</code>, <code>__hash__</code>, <code>__lt__</code>)</li>
+      <li><code>sushi/belt.py</code> — a custom sequence: <code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code>, <code>__contains__</code>, <code>__add__</code></li>
+      <li><code>demo_day2.py</code> — the data model on parade</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">Run it: <code>cd code/day2 &amp;&amp; python demo_day2.py</code></p>
+  </div>
+  <div class="grid2">
+    <div class="callout c-key" style="margin-top:.6em"><span class="tag">◆ The five things to keep</span>
+      <p style="margin:0">① method flavor = what's handed in (self / cls / nothing) · ② <code>@classmethod</code> + <code>cls(...)</code> = alternate constructors · ③ dunders are Python's hooks · ④ <code>__eq__</code> and <code>__hash__</code> travel together, on the same fields · ⑤ the container dunders make your class a first-class citizen.</p>
+    </div>
+    <div class="callout c-stephen" style="margin-top:.6em"><span class="tag">▣ Where we're heading</span>
+      <p style="margin:0"><b>Day 3 — A Real Restaurant Takes Shape.</b> Object creation in depth, then the big one: <em>inheritance</em> (is-a) vs <em>composition</em> (has-a), the over-inheritance trap, and abstract base classes that promise every menu item knows how to describe itself.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Practice</span>
+  <h2>Exercises</h2>
+  <p class="lead">In <code>exercises/day2_exercises.py</code>. Solutions in the Appendix and in <code>exercises/solutions.py</code>.</p>
+  <div class="ex"><div class="h"><span class="lvl warm">Warm-up</span> 1 · Three doors, one plate</div><p>Build the same plate via the constructor, <code>Plate.nigiri</code>, and <code>Plate.from_order</code>. Confirm all three are <code>==</code> equal.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 2 · Pick the right flavor</div><p>Add a <code>@classmethod</code> <code>Plate.dessert(name)</code> that always uses a green plate, and a <code>@staticmethod</code> <code>Plate.is_known_color(color)</code>. In a comment, justify why one is a classmethod and the other static.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 3 · Make an empty belt falsy</div><p>Add <code>__bool__</code> to <code>Belt</code> so <code>if belt:</code> is <code>False</code> when it holds no plates.</p></div>
+  <div class="ex"><div class="h"><span class="lvl core">Core</span> 4 · Cheapest &amp; dearest</div><p>Implement <code>Belt.cheapest()</code> and <code>Belt.dearest()</code> using <code>min()</code>/<code>max()</code> — they work because plates already compare with <code>__lt__</code>.</p></div>
+  <div class="ex"><div class="h"><span class="lvl chal">Challenge</span> 5 · <code>belt += plate</code></div><p>Support in-place addition. Decide what the right-hand operand should accept (a <code>Plate</code>? another <code>Belt</code>?) and implement <code>__iadd__</code> accordingly.</p></div>
+  <div class="ex"><div class="h"><span class="lvl think">Judgement</span> 6 · When to stay unhashable</div><p>Defining <code>__eq__</code> dropped hashing until we added <code>__hash__</code>. In one comment, describe a case where you'd deliberately leave a class unhashable.</p></div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Reference</span>
+  <h2>Chapter vocabulary</h2>
+  <div class="vocab">
+    <div class="vc"><div class="term">instance method</div><div class="def">A method whose first parameter is <code>self</code>; it acts on one specific object. The default flavor.</div></div>
+    <div class="vc"><div class="term">classmethod</div><div class="pron">@classmethod</div><div class="def">Receives the class as <code>cls</code>. Most often an alternate constructor returning <code>cls(...)</code>.</div></div>
+    <div class="vc"><div class="term">staticmethod</div><div class="pron">@staticmethod</div><div class="def">Receives neither <code>self</code> nor <code>cls</code>. A plain function parked on the class because it belongs there logically.</div></div>
+    <div class="vc"><div class="term">data model</div><div class="def">Python's set of dunder hooks. Implement them and your objects work with built-in syntax and functions.</div></div>
+    <div class="vc"><div class="term"><code>__str__</code></div><div class="def">Friendly text for end users; what <code>print()</code> shows. Falls back to <code>__repr__</code> if absent.</div></div>
+    <div class="vc"><div class="term"><code>__eq__</code></div><div class="def">Defines value equality (<code>==</code>). Return <code>NotImplemented</code> for types you don't handle.</div></div>
+    <div class="vc"><div class="term"><code>__hash__</code></div><div class="def">An integer used for sets/dict keys. Must agree with <code>__eq__</code>; hash the same fields.</div></div>
+    <div class="vc"><div class="term"><code>__lt__</code></div><div class="def">"Less than"; gives objects an order so <code>sorted()</code>, <code>min()</code>, <code>max()</code> work.</div></div>
+    <div class="vc"><div class="term">sequence protocol</div><div class="def"><code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code>, <code>__contains__</code> — the methods that make a class list-like.</div></div>
+    <div class="vc"><div class="term"><code>NotImplemented</code></div><div class="def">A sentinel an operator dunder returns to say "I can't handle this type" so Python tries the other operand.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Check yourself</span>
+  <h2>Quiz</h2>
+  <p class="lead">Tap an answer to reveal the explanation.</p>
+  <div class="quiz" id="quiz">
+    <div class="q" data-correct="2"><div class="qh">1. A method that builds and returns a new instance from a ticket string should be a…</div>
+      <button class="opt">instance method</button><button class="opt">staticmethod</button><button class="opt">classmethod</button><button class="opt">property</button>
+      <div class="fb"><b>classmethod.</b> It needs the class (<code>cls</code>) to construct the object, and using <code>cls</code> keeps subclasses working.</div></div>
+    <div class="q" data-correct="1"><div class="qh">2. Inside a classmethod, you should build the object with…</div>
+      <button class="opt"><code>Plate(...)</code></button><button class="opt"><code>cls(...)</code></button><button class="opt"><code>self(...)</code></button><button class="opt"><code>super()(...)</code></button>
+      <div class="fb"><b><code>cls(...)</code>.</b> Then a subclass calling the same constructor gets an instance of the subclass, not always a <code>Plate</code>.</div></div>
+    <div class="q" data-correct="0"><div class="qh">3. <code>print(x)</code> uses which dunder first?</div>
+      <button class="opt"><code>__str__</code> (falling back to <code>__repr__</code>)</button><button class="opt"><code>__repr__</code> only</button><button class="opt"><code>__print__</code></button><button class="opt"><code>__format__</code></button>
+      <div class="fb"><b><code>__str__</code>.</b> If you didn't define it, Python falls back to <code>__repr__</code>.</div></div>
+    <div class="q" data-correct="3"><div class="qh">4. You add <code>__eq__</code> to <code>Plate</code>. What breaks until you act?</div>
+      <button class="opt">Printing</button><button class="opt">Sorting</button><button class="opt">Indexing</button><button class="opt">Putting plates in a set or dict (it's now unhashable)</button>
+      <div class="fb"><b>Hashing.</b> Defining <code>__eq__</code> removes the default <code>__hash__</code>; add one on the same fields.</div></div>
+    <div class="q" data-correct="1"><div class="qh">5. <code>sorted(belt)</code> works because…</div>
+      <button class="opt"><code>Belt</code> defines <code>__sort__</code></button><button class="opt"><code>Belt</code> is iterable and <code>Plate</code> defines <code>__lt__</code></button><button class="opt">plates are strings</button><button class="opt">of <code>__add__</code></button>
+      <div class="fb"><b>Iterable + orderable.</b> <code>sorted</code> iterates the belt and compares plates via <code>__lt__</code>.</div></div>
+    <div class="q" data-correct="2"><div class="qh">6. Implementing only <code>__getitem__</code> on a class lets you…</div>
+      <button class="opt">nothing useful</button><button class="opt">only call <code>len()</code></button><button class="opt">index it, and even iterate it as a fallback</button><button class="opt">add two of them</button>
+      <div class="fb"><b>Index &amp; iterate.</b> <code>__getitem__</code> enables <code>x[i]</code> and gives a legacy iteration fallback; we add <code>__iter__</code> too for clarity and speed.</div></div>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal" id="appendix">
+  <span class="secnum">Appendix</span>
+  <h2>Answer keys</h2>
+  <details class="appx"><summary>Exercise answer key (1–6)</summary><div class="body akey">
+    <h4>1 · Three doors</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>a = Plate("Salmon Nigiri", "red")
+b = Plate.nigiri("Salmon", color="red")
+c = Plate.from_order("red: Salmon Nigiri")
+print(a == b == c)   # True — __eq__ compares (item, color)</code></pre></div>
+    <h4>2 · Right flavor</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>@classmethod
+def dessert(cls, name):
+    return cls(name, "green")        # builds a plate -> needs cls
+
+@staticmethod
+def is_known_color(color):
+    return color in Plate.prices     # a pure yes/no about a value</code></pre></div>
+    <p><code>dessert</code> is a classmethod because it constructs an object; <code>is_known_color</code> is static because it answers a question without needing a particular plate or building one.</p>
+    <h4>3 &amp; 4 · Belt upgrades</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>def __bool__(self):              # Ex 3
+    return len(self.plates) &gt; 0
+
+def cheapest(self):              # Ex 4 — min() uses __lt__
+    return min(self.plates)
+def dearest(self):
+    return max(self.plates)</code></pre></div>
+    <h4>5 · In-place add</h4>
+    <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">solution</span><span class="lang">python</span></div>
+<pre class="code"><code>def __iadd__(self, other):
+    if isinstance(other, Plate):
+        self.plates.append(other)
+    elif isinstance(other, Belt):
+        self.plates.extend(other.plates)
+    else:
+        return NotImplemented
+    return self                  # __iadd__ must return self</code></pre></div>
+    <h4>6 · When to stay unhashable</h4>
+    <p>Leave a class unhashable when the fields used for equality are <em>mutable</em> and may change after the object is placed in a set/dict — a changing hash would "lose" the object. Our <code>Plate</code> is stable in <code>(item, color)</code>, so hashing is safe.</p>
+  </div></details>
+  <details class="appx"><summary>Quiz answer key (1–6)</summary><div class="body akey">
+    <p><b>1.</b> classmethod. <b>2.</b> <code>cls(...)</code>. <b>3.</b> <code>__str__</code>, falling back to <code>__repr__</code>. <b>4.</b> hashing — it becomes unhashable until you add <code>__hash__</code>. <b>5.</b> the belt is iterable and plates define <code>__lt__</code>. <b>6.</b> you can index it and iterate it as a fallback.</p>
+  </div></details>
+</section>
+
+</main>
+
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next">
+      <span class="arrow">→</span>
+      <div><b>Next: Day 3 — A Real Restaurant Takes Shape · Object Creation, Inheritance &amp; Composition.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem">Is-a vs has-a, the over-inheritance trap, has-one vs has-many composition, and abstract base classes that make every menu item promise to describe itself.</span></div>
+    </div>
+    <p class="fineprint">
+      <b>About this course.</b> This is a self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python: Master OOP &amp; Write More Pythonic Code"</em> (Real Python), rebuilt around the same sushi-conveyor simulator and the same 2-hours-per-day, Monday–Friday structure. The teaching approach — "you store data and you do stuff with data," letting each concept arrive only when the code strains for it — follows Stephen's writing at <em>The Python Coding Stack</em>. Created for personal study; all credit for the original curriculum and pedagogy belongs to Stephen Gruppetta and Real Python.
+    </p>
+    <p class="fineprint">🍣 Day 2 of 5 · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

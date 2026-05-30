@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "name": "Belt & Road Sushi",
+  "pricing": {
+    "type": "LoyaltyPricing",
+    "tier": "gold",
+    "base": {
+      "type": "HappyHourPricing",
+      "start_hour": 16,
+      "discount": 0.2
+    }
+  },
+  "belt": [
+    {
+      "item": "Salmon Nigiri",
+      "color": "red",
+      "extras": [
+        "wasabi"
+      ],
+      "dish": {
+        "type": "Nigiri",
+        "fish": "Salmon"
+      }
+    },
+    {
+      "item": "Tuna Roll",
+      "color": "blue",
+      "extras": [],
+      "dish": {
+        "type": "Roll",
+        "name": "Tuna Roll",
+        "pieces": 6
+      }
+    },
+    {
+      "item": "Mochi",
+      "color": "green",
+      "extras": [],
+      "dish": {
+        "type": "Dessert",
+        "name": "Mochi"
+      }
+    },
+    {
+      "item": "Toro Nigiri",
+      "color": "gold",
+      "extras": [],
+      "dish": {
+        "type": "Nigiri",
+        "fish": "Toro"
+      }
+    }
+  ],
+  "diners": [
+    {
+      "name": "Aiko",
+      "tray": [
+        {
+          "item": "Salmon Nigiri",
+          "color": "red",
+          "extras": [
+            "wasabi"
+          ],
+          "dish": {
+            "type": "Nigiri",
+            "fish": "Salmon"
+          }
+        }
+      ],
+      "charges": [
+        1.7
+      ]
+    },
+    {
+      "name": "Ben",
+      "tray": [
+        {
+          "item": "Toro Nigiri",
+          "color": "gold",
+          "extras": [],
+          "dish": {
+            "type": "Nigiri",
+            "fish": "Toro"
+          }
+        },
+        {
+          "item": "Tuna Roll",
+          "color": "blue",
+          "extras": [],
+          "dish": {
+            "type": "Roll",
+            "name": "Tuna Roll",
+            "pieces": 6
+          }
+        }
+      ],
+      "charges": [
+        6.38,
+        2.38
+      ]
+    }
+  ]
+}

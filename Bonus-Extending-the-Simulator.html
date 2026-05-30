@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonus · Extending the Simulator — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Bonus</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">拡張</div>
+  <div class="wrap">
+    <div class="kicker">Bonus · After the Week · Extending the Simulator</div>
+    <h1>Four Features,<br>Four Decisions</h1>
+    <div class="sub">Loyalty pricing · an endless belt · a kitchen · saving to disk</div>
+    <p class="promise">The course ended with a working restaurant. Now we extend it — and each feature is really a <em>design decision</em> in disguise. Where does new behavior live? When should iteration never end? Whose job is scheduling? And how does a graph of objects survive a trip through a flat file? Same restaurant, four sharper questions.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>Open/Closed loyalty</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>generators</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>scheduling</span>
+      <span class="chip"><span class="ic" style="background:var(--gold)"></span>serialization</span>
+    </div>
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 200" role="img" aria-label="Four extensions feeding the belt">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+          </defs>
+          <rect width="880" height="200" fill="url(#sky)"/>
+          <g font-family="'JetBrains Mono',monospace" font-size="11" text-anchor="middle">
+            <rect x="40" y="30" width="170" height="40" rx="10" fill="#fff" stroke="#D6492F"/><text x="125" y="55" fill="#1B2A33">LoyaltyPricing</text>
+            <rect x="240" y="30" width="170" height="40" rx="10" fill="#fff" stroke="#28506E"/><text x="325" y="55" fill="#1B2A33">Belt.cycle()</text>
+            <rect x="450" y="30" width="170" height="40" rx="10" fill="#fff" stroke="#2F6B57"/><text x="535" y="55" fill="#1B2A33">Kitchen</text>
+            <rect x="660" y="30" width="180" height="40" rx="10" fill="#fff" stroke="#C8922B"/><text x="750" y="55" fill="#1B2A33">persistence</text>
+          </g>
+          <g stroke="#7E8B8F" stroke-width="1.3" stroke-dasharray="3 3" opacity=".6"><line x1="125" y1="70" x2="160" y2="120"/><line x1="325" y1="70" x2="320" y2="120"/><line x1="535" y1="70" x2="540" y2="120"/><line x1="750" y1="70" x2="720" y2="120"/></g>
+          <rect x="0" y="132" width="880" height="40" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2"><line x1="160" y1="172" x2="160" y2="184"/><line x1="320" y1="172" x2="320" y2="184"/><line x1="540" y1="172" x2="540" y2="184"/><line x1="720" y1="172" x2="720" y2="184"/></g>
+          <g id="plates">
+            <g class="plate" transform="translate(160,132)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#D6492F"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(320,132)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#28506E"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(540,132)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#2F6B57"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(720,132)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#C8922B"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#2b2b2b"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="beltcap">拡張 — four add-ons, each chosen to disturb the core as little as possible.</div>
+    </div>
+  </div>
+</header>
+
+
+<main class="wrap">
+
+<section class="reveal">
+  <span class="secnum">Why this bonus</span>
+  <h2>Four add-ons, four decisions</h2>
+  <p class="lead">Each of these features looks small — a discount, a loop, a timer, a save button. But each one forces a real design choice, and making it well is the difference between an extension that fits and one that fights the code you already have. We build all four on the finished Day-5 project, cumulatively, so the last folder is the whole extended restaurant.</p>
+  <div class="callout c-stephen"><span class="tag">▣ The guiding question</span>
+    <p>For every feature, ask first: <em>what's the smallest change that adds this without disturbing the core?</em> The answer is rarely "edit the class that's already working." It's usually "add something new that the core doesn't even need to know about."</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Extension 1 · folder <code>01-loyalty-pricing</code></span>
+  <h2>LoyaltyPricing — extend without editing</h2>
+
+  <div class="callout c-key"><span class="tag">◆ The decision</span>
+    <p>A new pricing scheme could be a new <code>if</code> branch inside the existing policy — but that edits working, tested code. The Open/Closed Principle says: add a <em>new class</em> instead. The deeper choice is whether loyalty <em>replaces</em> the old pricing or <em>layers on top of it</em>. We choose layering, via composition.</p>
+  </div>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Concepts in play</h3>
+  <p>Three ideas meet here. <b>Open/Closed</b>: <code>pricing.py</code> is never opened; the new policy lives in its own module. <b>The Decorator pattern</b>: <code>LoyaltyPricing</code> <em>wraps</em> another <code>PricingPolicy</code> and applies its cut on top, so loyalty can stack on happy hour. <b>Interface stability</b>: the wrapped and wrapping policies share the same <code>price_for(plate, hour)</code> signature, so nothing downstream changes.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 200" role="img" aria-label="LoyaltyPricing wrapping HappyHourPricing wrapping the board price">
+      <defs><marker id="e1" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#46585F"/></marker></defs>
+      <rect x="30" y="60" width="150" height="80" rx="40" fill="#fff" stroke="#D6492F" stroke-width="2"/>
+      <text x="105" y="95" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Loyalty</text>
+      <text x="105" y="116" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#B23A24">−15% (gold)</text>
+      <rect x="230" y="60" width="160" height="80" rx="40" fill="#fff" stroke="#28506E" stroke-width="2"/>
+      <text x="310" y="95" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">HappyHour</text>
+      <text x="310" y="116" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#28506E">−20% after 4pm</text>
+      <rect x="445" y="60" width="150" height="80" rx="14" fill="#fff" stroke="#2F6B57" stroke-width="2"/>
+      <text x="520" y="95" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#1B2A33">Standard</text>
+      <text x="520" y="116" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#22513f">board price</text>
+      <g stroke="#46585F" stroke-width="1.6" fill="none" marker-end="url(#e1)"><line x1="180" y1="100" x2="226" y2="100"/><line x1="390" y1="100" x2="441" y2="100"/></g>
+      <text x="650" y="96" font-family="'JetBrains Mono',monospace" font-size="12" fill="#9a6b12">$5.50</text>
+      <text x="650" y="116" font-family="'JetBrains Mono',monospace" font-size="12" fill="#9a6b12">↓ $3.74</text>
+      <text x="312" y="172" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="14" fill="#46585F">each policy delegates inward, then takes its own cut on the way out</text>
+    </svg>
+    <figcaption>FIG 1 — Decorator stacking. <code>LoyaltyPricing("gold", base=HappyHourPricing())</code> asks happy hour first, then discounts the result — $5.50 → $4.40 → $3.74.</figcaption>
+  </div></figure>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Step by step</h3>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Create a new file <code>sushi/loyalty.py</code> — don't touch <code>pricing.py</code>.</span></li>
+    <li><span class="num">2</span><span>Subclass <code>PricingPolicy</code>; keep the exact <code>price_for(self, plate, hour)</code> signature.</span></li>
+    <li><span class="num">3</span><span>Take a <code>base</code> policy in <code>__init__</code> (default <code>StandardPricing()</code>) and a <code>tier</code>; map tiers to discounts and validate the tier.</span></li>
+    <li><span class="num">4</span><span>In <code>price_for</code>, call <code>self.base.price_for(plate, hour)</code> first, then apply the tier discount to that result.</span></li>
+    <li><span class="num">5</span><span>Inject it like any policy: <code>Restaurant(..., pricing=LoyaltyPricing("gold", base=HappyHourPricing()))</code>.</span></li>
+  </ul>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/loyalty.py</span><span class="lang">python</span></div>
+<pre class="code"><code>from sushi.pricing import PricingPolicy, StandardPricing
+
+class LoyaltyPricing(PricingPolicy):
+    TIERS = {"bronze": 0.05, "silver": 0.10, "gold": 0.15}
+
+    def __init__(self, tier="bronze", base=None):
+        if tier not in self.TIERS:
+            raise ValueError(f"Unknown loyalty tier {tier!r}")
+        self.tier = tier
+        self.base = base if base is not None else StandardPricing()
+
+    @property
+    def discount(self):
+        return self.TIERS[self.tier]
+
+    def price_for(self, plate, hour):
+        base_price = self.base.price_for(plate, hour)   # delegate inward
+        return round(base_price * (1 - self.discount), 2)  # then our cut</code></pre></div>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ The tempting wrong turn</span>
+    <p>Loyalty depends on <em>who the diner is</em>, but <code>price_for</code> only receives <code>(plate, hour)</code>. The tempting fix — add a <code>diner</code> parameter — would change the abstract method and force edits to <em>every</em> policy. That breaks Open/Closed. Instead, bind the tier into the policy object itself (one policy per member tier), leaving the interface untouched.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Extension 2 · folder <code>02-belt-cycling</code></span>
+  <h2>An endless belt — generators</h2>
+
+  <div class="callout c-key"><span class="tag">◆ The decision</span>
+    <p>"Plates loop forever" sounds like it belongs in <code>__iter__</code>. It must not. <code>__iter__</code> has to terminate, or <code>len()</code>, <code>list()</code>, <code>sorted()</code>, and a plain <code>for</code> would hang. The right move is a <em>separate</em>, opt-in infinite view: a generator method <code>cycle()</code>.</p>
+  </div>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Concepts in play</h3>
+  <p>A <b>generator</b> is a function with <code>yield</code>: it produces values lazily, one at a time, only when asked, so it can represent an <em>infinite</em> sequence without ever building one in memory. The discipline is to keep the standard <b>iterator protocol</b> (<code>__iter__</code>) finite and predictable, and expose endlessness explicitly. A consumer bounds the stream with <code>itertools.islice</code>. One subtlety worth a decision: a generator that re-reads <code>self.plates</code> each lap gives a <em>live</em> view (plates added later show up next lap), unlike <code>itertools.cycle</code>, which snapshots.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Finite __iter__ versus infinite cycle()">
+      <text x="190" y="28" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#2F6B57">__iter__  ·  terminates</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="11">
+        <rect x="60" y="44" width="60" height="30" rx="7" fill="#eef6f1" stroke="#2F6B57"/><text x="90" y="64" text-anchor="middle">P1</text>
+        <rect x="140" y="44" width="60" height="30" rx="7" fill="#eef6f1" stroke="#2F6B57"/><text x="170" y="64" text-anchor="middle">P2</text>
+        <rect x="220" y="44" width="60" height="30" rx="7" fill="#eef6f1" stroke="#2F6B57"/><text x="250" y="64" text-anchor="middle">P3</text>
+        <text x="300" y="64" fill="#B23A24">▮ stop</text>
+      </g>
+      <text x="380" y="120" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#28506E">cycle()  ·  loops forever  →  islice(stream, 8)</text>
+      <g font-family="'JetBrains Mono',monospace" font-size="11">
+        <rect x="60" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="85" y="157" text-anchor="middle">P1</text>
+        <rect x="120" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="145" y="157" text-anchor="middle">P2</text>
+        <rect x="180" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="205" y="157" text-anchor="middle">P3</text>
+        <rect x="240" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="265" y="157" text-anchor="middle">P1</text>
+        <rect x="300" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="325" y="157" text-anchor="middle">P2</text>
+        <rect x="360" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="385" y="157" text-anchor="middle">P3</text>
+        <rect x="420" y="138" width="50" height="28" rx="7" fill="#f1f6fa" stroke="#28506E"/><text x="445" y="157" text-anchor="middle">P1</text>
+        <text x="500" y="157" fill="#28506E">… ∞</text>
+      </g>
+    </svg>
+    <figcaption>FIG 2 — Two iteration paths from one belt: a finite pass for everyday use, and an explicit infinite generator for the conveyor.</figcaption>
+  </div></figure>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Step by step</h3>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Leave <code>__iter__</code> exactly as it is — finite.</span></li>
+    <li><span class="num">2</span><span>Add a method <code>cycle()</code> that, if the belt is empty, raises (an infinite loop yielding nothing is a bug).</span></li>
+    <li><span class="num">3</span><span>Inside a <code>while True</code>, loop over <code>self.plates</code> and <code>yield</code> each — re-reading the list each lap for a live view.</span></li>
+    <li><span class="num">4</span><span>Consume it safely with <code>itertools.islice(belt.cycle(), n)</code>; never wrap it in <code>list()</code> unbounded.</span></li>
+  </ul>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/belt.py  (added)</span><span class="lang">python</span></div>
+<pre class="code"><code>def cycle(self):
+    """Infinite generator: yields plates forever, looping the belt.
+    Kept separate from __iter__ so len()/sorted()/for still terminate."""
+    if not self.plates:
+        raise ValueError("Cannot cycle an empty belt")
+    while True:
+        for plate in self.plates:
+            yield plate</code></pre></div>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ Never materialize the infinite</span>
+    <p><code>list(belt.cycle())</code> or <code>sorted(belt.cycle())</code> will hang forever. Anything that consumes a generator eagerly must be given a bound first — <code>islice</code>, a <code>break</code>, or a counter.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Extension 3 · folder <code>03-kitchen</code></span>
+  <h2>A Kitchen that schedules cooking</h2>
+
+  <div class="callout c-key"><span class="tag">◆ The decision</span>
+    <p>Where does cooking time live? Not on the <code>Plate</code> (it's about the dish), and not in the <code>Restaurant</code> (it already seats and bills). A new class with one job — the <code>Kitchen</code> — keeps Single Responsibility intact. The second decision is the scheduling model: one cook (serial) or several stations (parallel)?</p>
+  </div>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Concepts in play</h3>
+  <p><b>Single Responsibility</b>: the Kitchen only turns dishes into a timeline. <b>Polymorphism</b>: it calls <code>item.prep_seconds()</code> and never asks what kind of dish it is — Nigiri, Roll, and Dessert each answer for themselves. <b>List scheduling</b>: with several stations, each dish goes to the one that frees up earliest (a greedy classic). And two metrics to keep straight — <em>makespan</em> (when the last dish is done) versus <em>average completion time</em> (how long dishes wait on average), which respond to different choices.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 200" role="img" aria-label="Two-station cooking timeline">
+      <g font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F">
+        <text x="20" y="55">station 0</text><text x="20" y="110">station 1</text>
+        <line x1="90" y1="30" x2="90" y2="150" stroke="#1B2A33" stroke-opacity=".25"/>
+        <text x="90" y="175" text-anchor="middle">0s</text><text x="300" y="175" text-anchor="middle">40</text><text x="510" y="175" text-anchor="middle">70</text><text x="650" y="175" text-anchor="middle">95</text>
+      </g>
+      <rect x="90" y="38" width="210" height="28" rx="5" fill="#D6492F"/><text x="195" y="57" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">Salmon 40s</text>
+      <rect x="300" y="38" width="78" height="28" rx="5" fill="#2F6B57"/><text x="339" y="57" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#fff">Mochi 15</text>
+      <rect x="378" y="38" width="210" height="28" rx="5" fill="#5A3A8E"/><text x="483" y="57" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">Toro 40s</text>
+      <rect x="90" y="94" width="368" height="28" rx="5" fill="#28506E"/><text x="274" y="113" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#fff">Dragon Roll 70s</text>
+      <text x="600" y="113" font-family="'JetBrains Mono',monospace" font-size="11" fill="#9a6b12">makespan 95s</text>
+    </svg>
+    <figcaption>FIG 3 — Greedy list scheduling on two stations: the 70s roll runs in parallel, dropping the makespan from 165s (serial) to 95s.</figcaption>
+  </div></figure>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Step by step</h3>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Create <code>sushi/kitchen.py</code> with a small <code>@dataclass CookTask</code> (item, station, start, end).</span></li>
+    <li><span class="num">2</span><span><code>Kitchen.__init__(self, stations=1)</code>; reject fewer than one station.</span></li>
+    <li><span class="num">3</span><span>In <code>schedule(items)</code>, track each station's free time; for each dish, pick the earliest-free station, set <code>start</code>, add <code>prep_seconds()</code> for <code>end</code>, update that station.</span></li>
+    <li><span class="num">4</span><span>Add <code>makespan(items)</code> as the max <code>end</code>. Experiment: sort by <code>prep_seconds()</code> (shortest-job-first) to cut average completion time.</span></li>
+  </ul>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/kitchen.py</span><span class="lang">python</span></div>
+<pre class="code"><code>def schedule(self, items):
+    free_at = [0] * self.stations           # when each station next frees up
+    tasks = []
+    for item in items:
+        station = min(range(self.stations), key=lambda s: free_at[s])
+        start = free_at[station]
+        end = start + item.prep_seconds()    # polymorphic: each dish answers
+        free_at[station] = end
+        tasks.append(CookTask(item, station, start, end))
+    return tasks</code></pre></div>
+
+  <div class="callout c-stephen"><span class="tag">▣ Two metrics, two choices</span>
+    <p>More stations lower the <em>makespan</em>. Re-ordering dishes (shortest first) lowers the <em>average</em> time a dish waits, even when the makespan is unchanged. Knowing which one you care about — last plate out, or most plates out soonest — is the actual design decision; the scheduler just serves it.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Extension 4 · folder <code>04-json-persistence</code></span>
+  <h2>Saving a service to JSON</h2>
+
+  <div class="callout c-key"><span class="tag">◆ The decision</span>
+    <p>JSON holds only dicts, lists, strings, numbers, booleans, and null — it has no notion of a <code>Plate</code> or a <code>HappyHourPricing</code>. So you must decide: <em>where does the wire format live</em> (scattered <code>to_dict</code>/<code>from_dict</code> on every class, or one serializer module?), and <em>how do polymorphic objects survive</em> the round trip when JSON forgets their class?</p>
+  </div>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Concepts in play</h3>
+  <p>Serialization is two jobs: <b>encode</b> the object graph into plain data, and <b>decode</b> it back into objects. Because a dish may be any <code>MenuItem</code> subclass and a policy may be stacked, each polymorphic node carries a <code>"type"</code> <b>discriminator</b>, and a small <b>factory</b> reads that tag to rebuild the right class (recursing for a wrapped policy). We persist <b>values, not identity</b>: after loading, a diner's plate and the belt's plate are equal but separate — fine here because each diner's charges are stored. We add a <b>schema version</b> so old files can be detected, reconstruct <code>color</code> through its <b>validated setter</b> (so bad data is caught on load), and avoid <code>pickle</code> (insecure, and brittle across code changes).</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Object graph to JSON and back">
+      <defs><marker id="e4" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#46585F"/></marker></defs>
+      <rect x="20" y="60" width="170" height="90" rx="12" fill="#1B2A33"/>
+      <text x="105" y="88" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="14" fill="#fff">Restaurant</text>
+      <text x="105" y="108" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7fd1c2">belt · diners · pricing</text>
+      <text x="105" y="124" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7fd1c2">(an object graph)</text>
+      <text x="250" y="90" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#46585F">service_to_dict</text>
+      <line x1="190" y1="105" x2="320" y2="105" stroke="#46585F" stroke-width="1.6" marker-end="url(#e4)"/>
+      <rect x="325" y="60" width="170" height="90" rx="12" fill="#0e1820"/>
+      <text x="410" y="86" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#d6b3ff">{ "type": "Nigiri",</text>
+      <text x="410" y="103" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#d6e2ea">"fish": "Toro" }</text>
+      <text x="410" y="126" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7fd1c2">plain JSON + type tags</text>
+      <text x="565" y="90" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#46585F">service_from_dict</text>
+      <line x1="495" y1="105" x2="600" y2="105" stroke="#46585F" stroke-width="1.6" marker-end="url(#e4)"/>
+      <rect x="600" y="60" width="150" height="90" rx="12" fill="#1B2A33"/>
+      <text x="675" y="98" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="13" fill="#fff">Restaurant'</text>
+      <text x="675" y="118" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7fd1c2">rebuilt, equal</text>
+      <text x="380" y="185" text-anchor="middle" font-family="Newsreader" font-style="italic" font-size="14" fill="#46585F">the "type" tag is how a flat file remembers which class to rebuild</text>
+    </svg>
+    <figcaption>FIG 4 — Encode to tagged plain data, write JSON, read it back, and let a factory rebuild the polymorphic pieces.</figcaption>
+  </div></figure>
+
+  <h3 style="font-family:Fraunces;margin-top:1em">Step by step</h3>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Create one module <code>sushi/persistence.py</code> — keep the format in a single place; the domain classes stay clean.</span></li>
+    <li><span class="num">2</span><span>Write paired helpers per type: <code>_dish_to_dict</code>/<code>_dish_from_dict</code>, <code>_plate_*</code>, <code>_pricing_*</code> — each tagging polymorphic objects with <code>"type"</code>.</span></li>
+    <li><span class="num">3</span><span>Compose them in <code>service_to_dict(restaurant)</code> and <code>service_from_dict(data)</code>; store each diner's <code>tray</code> <em>and</em> <code>charges</code> so the bill reconstructs exactly.</span></li>
+    <li><span class="num">4</span><span>Stamp a <code>schema_version</code> and check it on load. Rebuild <code>color</code> via the plate's normal (validated) constructor path.</span></li>
+    <li><span class="num">5</span><span>Wrap with <code>save(path)</code> / <code>load(path)</code> using <code>json.dump</code>/<code>json.load</code>.</span></li>
+  </ul>
+
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">sushi/persistence.py  (the polymorphic core)</span><span class="lang">python</span></div>
+<pre class="code"><code>def _pricing_to_dict(policy):
+    if isinstance(policy, StandardPricing):
+        return {"type": "StandardPricing"}
+    if isinstance(policy, HappyHourPricing):
+        hh = policy.happy_hour
+        return {"type": "HappyHourPricing", "start_hour": hh.start_hour,
+                "discount": hh.discount}
+    if isinstance(policy, LoyaltyPricing):
+        return {"type": "LoyaltyPricing", "tier": policy.tier,
+                "base": _pricing_to_dict(policy.base)}   # recurse!
+    raise TypeError(f"Cannot serialize {policy!r}")
+
+def _pricing_from_dict(data):
+    kind = data["type"]
+    if kind == "StandardPricing":  return StandardPricing()
+    if kind == "HappyHourPricing": return HappyHourPricing(HappyHour(data["start_hour"], data["discount"]))
+    if kind == "LoyaltyPricing":   return LoyaltyPricing(data["tier"], base=_pricing_from_dict(data["base"]))
+    raise ValueError(f"Unknown policy type {kind!r}")</code></pre></div>
+
+  <div class="callout c-gotcha"><span class="tag">⚠ Don't reach for pickle</span>
+    <p><code>pickle</code> looks easier, but it executes arbitrary code on load (a security hole for any file you didn't create) and breaks when your classes change. Explicit JSON with type tags is a little more typing and far more durable — you control the format, you can version it, and the file is human-readable.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Recap</span>
+  <h2>The pattern behind all four</h2>
+  <div class="snap">
+    <h3>🍣 What each extension added — and where</h3>
+    <ul>
+      <li><code>01-loyalty-pricing/sushi/loyalty.py</code> — a decorator policy; <em>no edits to <code>pricing.py</code></em> (Open/Closed)</li>
+      <li><code>02-belt-cycling/sushi/belt.py</code> — an infinite <code>cycle()</code> generator beside a finite <code>__iter__</code></li>
+      <li><code>03-kitchen/sushi/kitchen.py</code> — a single-responsibility scheduler driven by <code>prep_seconds()</code></li>
+      <li><code>04-json-persistence/sushi/persistence.py</code> — a centralized, versioned, type-tagged serializer</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">Folders are cumulative: <code>04-json-persistence</code> contains all four features. Run any <code>demo_*.py</code> inside it.</p>
+  </div>
+  <div class="callout c-key"><span class="tag">◆ The through-line</span>
+    <p>Every feature was added as <em>new</em> code the core didn't have to know about: a new module, a new method, a new class. That's the same restraint from the course — name the strain, add the smallest thing that relieves it, and leave the working code alone. <span class="jp">お疲れ様でした。</span></p>
+  </div>
+</section>
+
+</main>
+
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next"><span class="arrow">★</span>
+      <div><b>That's the bonus.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem">The four extensions live in <code>code/extensions/01…04</code>, cumulative, each runnable. Tests are in <code>code/extensions/04-json-persistence/tests/</code>, and a sample saved service is in <code>data/service.json</code>.</span></div>
+    </div>
+    <p class="fineprint"><b>About this course.</b> A self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python: Master OOP &amp; Write More Pythonic Code"</em> (Real Python), rebuilt around an original sushi-conveyor simulator. These extensions go beyond the original week, applying the same "name the strain, add the smallest thing that relieves it" approach. Created for personal study; all credit for the original curriculum and pedagogy belongs to Stephen Gruppetta and Real Python.</p>
+    <p class="fineprint">🍣 Bonus · Extending the Simulator · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

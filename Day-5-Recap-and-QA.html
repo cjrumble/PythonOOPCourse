@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5 · Q&A and Recap — Object-Oriented Python (Conveyor-Belt Course)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;600&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#FBF6EC; --washi-2:#F4EAD7; --panel:#FFFDF7;
+  --ink:#1B2A33; --ink-soft:#46585F; --ink-faint:#7E8B8F;
+  --sumi:#14202A; --sumi-2:#1d2d39;
+  --vermilion:#D6492F; --vermilion-deep:#B23A24; --salmon:#EA9170;
+  --nori:#2F6B57; --nori-deep:#22513f; --matcha:#7E9B53;
+  --gold:#C8922B; --indigo:#28506E; --rose:#C84B6B;
+  --line:rgba(27,42,51,.13); --line-2:rgba(27,42,51,.08);
+  --shadow:0 1px 2px rgba(20,32,42,.06),0 8px 28px -12px rgba(20,32,42,.22);
+  --shadow-lg:0 30px 60px -25px rgba(20,32,42,.45);
+  --maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--washi); color:var(--ink);
+  font-family:"Newsreader",Georgia,serif; font-size:19px; line-height:1.72;
+  font-optical-sizing:auto;
+  background-image:
+    radial-gradient(rgba(27,42,51,.035) 1px, transparent 1.4px);
+  background-size:22px 22px;
+}
+img{max-width:100%}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 26px}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.12; font-weight:900; color:var(--ink); letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.5rem); margin:2.4em 0 .5em}
+h3{font-size:clamp(1.25rem,3vw,1.6rem); font-weight:600; margin:1.9em 0 .4em}
+h4{font-size:1.08rem; font-weight:600; margin:1.4em 0 .3em; letter-spacing:0}
+p{margin:.7em 0}
+a{color:var(--vermilion-deep); text-decoration-thickness:1px; text-underline-offset:2px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.86em;
+  background:rgba(214,73,47,.09); color:var(--vermilion-deep);
+  padding:.08em .38em; border-radius:5px; font-weight:600}
+.jp{font-family:"Yuji Syuku",serif; font-weight:400}
+
+/* ---------- top noren bar ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(251,246,236,.86);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+.topbar .row{max-width:var(--maxw); margin:0 auto; padding:11px 26px; display:flex; align-items:center; gap:14px;}
+.brand{display:flex; align-items:center; gap:10px; font-family:"Fraunces"; font-weight:600; font-size:.95rem; color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:50%;background:
+  radial-gradient(circle at 35% 30%, #fff 0 14%, var(--vermilion) 16% 60%, var(--vermilion-deep) 62%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.brand small{color:var(--ink-faint); font-family:"Newsreader"; font-weight:400}
+.topbar .spacer{flex:1}
+.daypill{font-family:"JetBrains Mono"; font-size:.72rem; font-weight:600; letter-spacing:.08em;
+  color:#fff; background:var(--vermilion); padding:5px 11px; border-radius:999px; text-transform:uppercase}
+.progress{height:3px;background:var(--vermilion);width:0;transition:width .15s ease; position:relative; z-index:51}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 30px;
+  background:linear-gradient(180deg, #fff8ec 0%, var(--washi) 90%);
+  border-bottom:1px solid var(--line)}
+.hero .kicker{font-family:"JetBrains Mono"; font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--vermilion-deep); font-weight:600; margin-bottom:10px}
+.hero h1{font-size:clamp(2.5rem,8vw,4.4rem); margin:.05em 0 .1em; line-height:.98}
+.hero .sub{font-family:"Fraunces"; font-weight:600; font-size:clamp(1.2rem,3.4vw,1.7rem); color:var(--nori-deep); margin:.1em 0 .5em}
+.hero .promise{font-size:1.12rem; max-width:34em; color:var(--ink-soft)}
+.hero .jpmark{position:absolute; right:-8px; top:8px; font-size:clamp(4rem,16vw,9rem); color:rgba(214,73,47,.10);
+  font-family:"Yuji Syuku"; line-height:1; pointer-events:none; writing-mode:vertical-rl}
+.metachips{display:flex; flex-wrap:wrap; gap:9px; margin-top:20px}
+.chip{display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono"; font-size:.74rem; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 13px; color:var(--ink-soft)}
+.chip b{color:var(--ink)}
+.chip .ic{width:8px;height:8px;border-radius:50%}
+
+/* conveyor belt */
+.belt-wrap{margin:30px 0 6px}
+.beltfig{width:100%; border-radius:16px; overflow:hidden; background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.beltcap{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); text-align:center; margin-top:10px}
+
+/* ---------- generic blocks ---------- */
+section{padding:2px 0}
+.lead{font-size:1.16rem; color:var(--ink-soft)}
+.secnum{font-family:"JetBrains Mono"; font-size:.8rem; letter-spacing:.12em; color:var(--vermilion-deep); font-weight:600; text-transform:uppercase; display:block; margin-top:1.6em}
+hr.belt{border:0; height:30px; margin:46px 0; position:relative; background:none}
+hr.belt::before{content:""; position:absolute; top:14px; left:0; right:0; height:2px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 14px, transparent 14px 26px)}
+hr.belt::after{content:"●  ●  ●"; position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  background:var(--washi); padding:0 16px; color:var(--vermilion); letter-spacing:6px; font-size:.7rem}
+
+/* callouts */
+.callout{border-radius:14px; padding:18px 20px 18px 22px; margin:1.5em 0; position:relative;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); font-size:1.01rem}
+.callout .tag{font-family:"JetBrains Mono"; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; display:inline-flex; align-items:center; gap:7px; margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}
+.callout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:14px 0 0 14px}
+.c-key::before{background:var(--vermilion)} .c-key .tag{color:var(--vermilion-deep)}
+.c-gotcha::before{background:var(--gold)} .c-gotcha .tag{color:#9a6b12}
+.c-gotcha{background:#fff9ec}
+.c-try::before{background:var(--indigo)} .c-try .tag{color:var(--indigo)}
+.c-try{background:#f1f6fa}
+.c-vocab::before{background:var(--matcha)} .c-vocab .tag{color:#5d7a35}
+.c-stephen{background:#f0f6f2; border-color:rgba(47,107,87,.25)}
+.c-stephen::before{background:var(--nori)} .c-stephen .tag{color:var(--nori-deep)}
+.c-stephen em{color:var(--ink)}
+
+/* code */
+.codeblock{margin:1.5em 0; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-lg); border:1px solid #0c151c}
+.codebar{background:#0e1820; display:flex; align-items:center; gap:8px; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,.07)}
+.codebar .lights{display:flex; gap:6px}
+.codebar .lights i{width:11px;height:11px;border-radius:50%;display:block}
+.codebar .fname{font-family:"JetBrains Mono"; font-size:.74rem; color:#8fa6b3; margin-left:6px}
+.codebar .lang{margin-left:auto; font-family:"JetBrains Mono"; font-size:.68rem; color:#5f7684; letter-spacing:.1em; text-transform:uppercase}
+pre.code{margin:0; background:var(--sumi); color:#d6e2ea; padding:18px 18px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:.83rem; line-height:1.62; tab-size:4}
+pre.code code{background:none; color:inherit; padding:0; font-weight:400; font-size:1em; white-space:pre}
+pre.out{background:#0b1218; color:#9fd3b6; border-top:1px dashed rgba(255,255,255,.12)}
+pre.out::selection{background:#2f6b57}
+.t-c{color:#6b8190; font-style:italic}      /* comment */
+.t-s{color:#e6b07a}                          /* string */
+.t-k{color:#ff8a6b; font-weight:600}         /* keyword */
+.t-b{color:#c792ea}                          /* bool/None */
+.t-se{color:#79c0ff; font-style:italic}      /* self/cls */
+.t-bi{color:#7fd1c2}                          /* builtin */
+.t-n{color:#f5c66b}                           /* number */
+.t-d{color:#d6b3ff}                           /* decorator */
+.wrongmark,.rightmark{display:inline-block; font-family:"JetBrains Mono"; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:6px; letter-spacing:.06em}
+.wrongmark{background:rgba(214,73,47,.14); color:var(--vermilion-deep)}
+.rightmark{background:rgba(47,107,87,.16); color:var(--nori-deep)}
+
+/* figures */
+figure{margin:1.7em 0; text-align:center}
+figure svg{max-width:100%; height:auto}
+figcaption{font-family:"JetBrains Mono"; font-size:.74rem; color:var(--ink-faint); margin-top:10px; line-height:1.5}
+.figcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px 18px 14px; box-shadow:var(--shadow)}
+
+/* objectives + plan */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.obj{list-style:none; padding:0; margin:1em 0; display:grid; gap:10px}
+.obj li{display:flex; gap:12px; align-items:flex-start; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); font-size:1rem}
+.obj .num{flex:none; width:26px;height:26px;border-radius:7px; background:var(--vermilion); color:#fff;
+  font-family:"JetBrains Mono"; font-weight:600; font-size:.8rem; display:grid; place-items:center}
+.timeline{display:grid; gap:8px; margin:1.2em 0}
+.tl{display:grid; grid-template-columns:88px 1fr; gap:14px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; padding:11px 15px; box-shadow:var(--shadow)}
+.tl .t{font-family:"JetBrains Mono"; font-size:.78rem; font-weight:600; color:var(--vermilion-deep)}
+.tl .d{font-size:.98rem}
+.tl .d b{font-family:"Fraunces"; font-weight:600}
+
+/* price board */
+.board{display:flex; flex-wrap:wrap; gap:10px; margin:1.2em 0; padding:18px; background:var(--sumi); border-radius:14px; justify-content:center; box-shadow:var(--shadow-lg)}
+.plate-chip{display:flex; flex-direction:column; align-items:center; gap:6px; font-family:"JetBrains Mono"}
+.plate-chip .pc{width:48px;height:48px;border-radius:50%; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.85)}
+.plate-chip .lbl{font-size:.68rem; color:#9fb3bf; text-transform:uppercase; letter-spacing:.08em}
+.plate-chip .pr{font-size:.86rem; color:#fff; font-weight:600}
+
+/* tables */
+.tbl{width:100%; border-collapse:collapse; margin:1.3em 0; font-size:.96rem; background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-2); vertical-align:top}
+.tbl th{font-family:"JetBrains Mono"; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--washi-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl code{font-size:.82em}
+
+/* vocab cards */
+.vocab{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:1.2em 0}
+@media(max-width:680px){.vocab{grid-template-columns:1fr}}
+.vc{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow)}
+.vc .term{font-family:"Fraunces"; font-weight:600; font-size:1.08rem; color:var(--vermilion-deep)}
+.vc .pron{font-family:"JetBrains Mono"; font-size:.7rem; color:var(--ink-faint)}
+.vc .def{font-size:.95rem; margin-top:5px; color:var(--ink-soft)}
+
+/* exercises */
+.ex{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--indigo);
+  border-radius:12px; padding:16px 18px; margin:1.1em 0; box-shadow:var(--shadow)}
+.ex .h{font-family:"Fraunces"; font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px}
+.ex .lvl{font-family:"JetBrains Mono"; font-size:.64rem; font-weight:600; letter-spacing:.06em; padding:3px 8px; border-radius:6px; text-transform:uppercase}
+.lvl.warm{background:#eef6f1;color:var(--nori-deep)} .lvl.core{background:#eef3f8;color:var(--indigo)}
+.lvl.chal{background:#fdeeea;color:var(--vermilion-deep)} .lvl.think{background:#fbf2dd;color:#9a6b12}
+
+/* quiz */
+.quiz .q{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:1em 0; box-shadow:var(--shadow)}
+.quiz .qh{font-weight:600; font-family:"Fraunces"; margin-bottom:10px}
+.quiz .opt{display:block; width:100%; text-align:left; background:var(--washi); border:1px solid var(--line);
+  border-radius:9px; padding:10px 13px; margin:7px 0; font-family:inherit; font-size:.97rem; cursor:pointer; color:var(--ink); transition:.12s}
+.quiz .opt:hover{border-color:var(--indigo); background:#fff}
+.quiz .opt.correct{background:#e9f5ee; border-color:var(--nori); color:var(--nori-deep); font-weight:600}
+.quiz .opt.wrong{background:#fdeeea; border-color:var(--vermilion); color:var(--vermilion-deep)}
+.quiz .fb{font-size:.9rem; margin-top:8px; color:var(--ink-soft); display:none}
+.quiz .fb.show{display:block}
+.quiz .fb b{color:var(--nori-deep)}
+
+/* appendix / details */
+details.appx{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:1em 0; box-shadow:var(--shadow); overflow:hidden}
+details.appx>summary{cursor:pointer; padding:15px 18px; font-family:"Fraunces"; font-weight:600; font-size:1.1rem; list-style:none; display:flex; align-items:center; gap:10px}
+details.appx>summary::-webkit-details-marker{display:none}
+details.appx>summary::before{content:"▸"; color:var(--vermilion); transition:.2s}
+details.appx[open]>summary::before{transform:rotate(90deg)}
+details.appx .body{padding:0 18px 16px; border-top:1px solid var(--line-2)}
+.akey{font-size:.95rem}
+.akey h4{margin:1.1em 0 .2em; color:var(--indigo)}
+
+/* recap snapshot */
+.snap{background:linear-gradient(160deg,#0e1820,#16252f); color:#dce6ec; border-radius:16px; padding:22px 24px; margin:1.4em 0; box-shadow:var(--shadow-lg)}
+.snap h3{color:#fff; margin-top:0}
+.snap ul{margin:.4em 0; padding-left:1.2em}
+.snap li{margin:.3em 0; font-size:.98rem; color:#b9cad4}
+.snap code{background:rgba(255,255,255,.1); color:#ffd9a8}
+
+/* footer */
+footer{margin-top:60px; border-top:1px solid var(--line); background:#fff8ec}
+footer .wrap{padding:34px 26px 60px}
+.next{display:flex; gap:16px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
+.next .arrow{font-size:1.8rem; color:var(--vermilion)}
+.next b{font-family:"Fraunces"; font-weight:600}
+.fineprint{font-size:.84rem; color:var(--ink-faint); margin-top:20px; line-height:1.6}
+
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+::selection{background:var(--salmon); color:var(--sumi)}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <div class="row">
+    <span class="brand"><span class="dot"></span>Object-Oriented Python&nbsp;<small>· the conveyor-belt course</small></span>
+    <span class="spacer" style="flex:1"></span>
+    <span class="daypill">Day 5 / 5</span>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="jpmark">完</div>
+  <div class="wrap">
+    <div class="kicker">Friday · Session 5 · Recap &amp; Q&amp;A</div>
+    <h1>The Whole Week,<br>One Map</h1>
+    <div class="sub">Q&amp;A · Recap · Your Own Projects</div>
+    <p class="promise">You started with loose variables and finished with a SOLID, simulated restaurant. Today we zoom out: the full picture on one map, the questions everyone asks, how to carry these patterns into your own code — and a bonus skill file so an AI assistant builds in this style alongside you.</p>
+    <div class="metachips">
+      <span class="chip"><span class="ic" style="background:var(--vermilion)"></span>full-week recap map</span>
+      <span class="chip"><span class="ic" style="background:var(--indigo)"></span>Q&amp;A / FAQ</span>
+      <span class="chip"><span class="ic" style="background:var(--nori)"></span>cheat sheet + SKILL.md</span>
+    </div>
+    <div class="belt-wrap">
+      <div class="beltfig">
+        <svg viewBox="0 0 880 220" role="img" aria-label="The five-day journey on a belt">
+          <defs>
+            <linearGradient id="beltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22323d"/><stop offset="1" stop-color="#14202a"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#FBF6EC"/></linearGradient>
+          </defs>
+          <rect width="880" height="220" fill="url(#sky)"/>
+          <g font-family="'JetBrains Mono',monospace" font-size="11" fill="#46585F" text-anchor="middle">
+            <text x="110" y="54">Day 1</text><text x="290" y="54">Day 2</text><text x="450" y="54">Day 3</text><text x="620" y="54">Day 4</text><text x="790" y="54">Day 5</text>
+          </g>
+          <g font-family="Fraunces" font-weight="600" font-size="12" fill="#1B2A33" text-anchor="middle">
+            <text x="110" y="78">Plate</text><text x="290" y="78">Belt</text><text x="450" y="78">Menu</text><text x="620" y="78">SOLID</text><text x="790" y="78">Ship</text>
+          </g>
+          <rect x="0" y="150" width="880" height="44" fill="url(#beltg)"/>
+          <g stroke="#3a4d59" stroke-width="2"><line x1="110" y1="194" x2="110" y2="208"/><line x1="290" y1="194" x2="290" y2="208"/><line x1="450" y1="194" x2="450" y2="208"/><line x1="620" y1="194" x2="620" y2="208"/><line x1="790" y1="194" x2="790" y2="208"/></g>
+          <g id="plates">
+            <g class="plate" transform="translate(110,150)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#D6492F"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(290,150)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#28506E"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(450,150)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#2F6B57"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(620,150)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#5A3A8E"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#e8e1d2"/></g>
+            <g class="plate" transform="translate(790,150)"><ellipse cx="0" cy="0" rx="46" ry="12" fill="#C8922B"/><ellipse cx="0" cy="-5" rx="30" ry="6" fill="#2b2b2b"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="beltcap">完 — five days, one growing object: from a single plate to a self-running restaurant.</div>
+    </div>
+  </div>
+</header>
+
+
+<main class="wrap">
+
+<section class="reveal">
+  <span class="secnum">The big picture</span>
+  <h2>The week on one map</h2>
+  <p class="lead">Every concept arrived because the code in front of us strained for it — never before. Here's the whole arc, from a single plate to a self-running restaurant.</p>
+
+  <figure class="reveal"><div class="figcard">
+    <svg viewBox="0 0 760 430" role="img" aria-label="A map of the five days and how each concept built on the last">
+      <defs><marker id="m5" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#7E8B8F"/></marker></defs>
+      <!-- day rows -->
+      <g font-family="'JetBrains Mono',monospace">
+        <rect x="20" y="20" width="120" height="64" rx="12" fill="#D6492F"/><text x="80" y="48" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="18" fill="#fff">Day 1</text><text x="80" y="68" text-anchor="middle" font-size="10" fill="#ffd9cd">Plate</text>
+        <text x="160" y="42" font-size="12" fill="#1B2A33">classes &amp; instances · __init__ / self</text>
+        <text x="160" y="62" font-size="12" fill="#46585F">instance vs class attrs · the mutable trap · __repr__</text>
+
+        <rect x="20" y="100" width="120" height="64" rx="12" fill="#28506E"/><text x="80" y="128" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="18" fill="#fff">Day 2</text><text x="80" y="148" text-anchor="middle" font-size="10" fill="#cfe0ee">Belt</text>
+        <text x="160" y="122" font-size="12" fill="#1B2A33">3 method flavors · alternate constructors</text>
+        <text x="160" y="142" font-size="12" fill="#46585F">data model: __str__/__eq__/__hash__/__lt__ · sequence protocol</text>
+
+        <rect x="20" y="180" width="120" height="64" rx="12" fill="#2F6B57"/><text x="80" y="208" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="18" fill="#fff">Day 3</text><text x="80" y="228" text-anchor="middle" font-size="10" fill="#cfe7dd">Menu</text>
+        <text x="160" y="202" font-size="12" fill="#1B2A33">inheritance (is-a) · ABCs + @abstractmethod</text>
+        <text x="160" y="222" font-size="12" fill="#46585F">over-inheritance trap · composition (has-a / has-many)</text>
+
+        <rect x="20" y="260" width="120" height="64" rx="12" fill="#5A3A8E"/><text x="80" y="288" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="18" fill="#fff">Day 4</text><text x="80" y="308" text-anchor="middle" font-size="10" fill="#e0d4f3">SOLID</text>
+        <text x="160" y="282" font-size="12" fill="#1B2A33">@property (computed/validated) · @dataclass</text>
+        <text x="160" y="302" font-size="12" fill="#46585F">SOLID · Open/Closed + Dependency Inversion · injected policy</text>
+
+        <rect x="20" y="340" width="120" height="64" rx="12" fill="#C8922B"/><text x="80" y="368" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="18" fill="#fff">Day 5</text><text x="80" y="388" text-anchor="middle" font-size="10" fill="#fbe7c6">Ship</text>
+        <text x="160" y="362" font-size="12" fill="#1B2A33">recap · Q&amp;A · apply to your own projects</text>
+        <text x="160" y="382" font-size="12" fill="#46585F">full simulator · cheat sheet · python-oop SKILL.md</text>
+      </g>
+      <g stroke="#7E8B8F" stroke-width="1.4" fill="none" marker-end="url(#m5)" opacity=".7">
+        <line x1="80" y1="84" x2="80" y2="100"/><line x1="80" y1="164" x2="80" y2="180"/>
+        <line x1="80" y1="244" x2="80" y2="260"/><line x1="80" y1="324" x2="80" y2="340"/>
+      </g>
+    </svg>
+    <figcaption>FIG 1 — One object grew all week. Each day added exactly the tools the next problem demanded.</figcaption>
+  </div></figure>
+
+  <div class="callout c-stephen"><span class="tag">▣ The one idea under all of it</span>
+    <p>If you remember nothing else: <em>you store data, and you do stuff with data</em>, and OOP bundles both into one unit — the object. Classes, dunders, inheritance, composition, properties, dataclasses, SOLID — every one of them is just a way to keep that bundle clean as it grows.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Q&amp;A</span>
+  <h2>The questions everyone asks</h2>
+  <p class="lead">The recurring questions from the live cohort, collected. Tap to open.</p>
+
+  <details class="appx"><summary>“How do I know when to write a class at all?”</summary><div class="body akey">
+    <p>Ask three things: does the thing have <b>identity</b> (this one vs that one), <b>state that changes</b>, and <b>behavior that belongs with that state</b>? If yes to those — and especially if you'll create many of them or it will grow — a class earns its keep. If it's a one-off bag of values or a pure lookup table, a dict or tuple is the right, lighter tool. Don't reach for a class reflexively; let the code ask.</p>
+  </div></details>
+
+  <details class="appx"><summary>“Inheritance or composition — what's the real rule?”</summary><div class="body akey">
+    <p>Say it out loud. “A Nigiri <em>is a</em> MenuItem” → inheritance. “A Plate <em>has a</em> dish”, “a Restaurant <em>uses a</em> PricingPolicy” → composition. If you're combining two independent traits into a class name (<code>GoldNigiriPlate</code>), that's the over-inheritance smell — those traits are data, not subclasses. When genuinely unsure, prefer composition: it's more flexible and avoids deep, brittle hierarchies.</p>
+  </div></details>
+
+  <details class="appx"><summary>“When should an attribute become a <code>@property</code>?”</summary><div class="body akey">
+    <p>Start with a plain attribute. Promote it to a property the moment it needs to be <b>computed</b> from other state, <b>validated</b> on assignment, or made <b>read-only</b>. Because the public name doesn't change, you can do this later without breaking any caller — which is exactly why you <em>don't</em> pre-emptively wrap everything in getters and setters like some languages encourage.</p>
+  </div></details>
+
+  <details class="appx"><summary>“<code>@dataclass</code> or a normal class?”</summary><div class="body akey">
+    <p>Use <code>@dataclass</code> when the class is mostly “hold these fields” and you'd otherwise hand-write <code>__init__</code>/<code>__repr__</code>/<code>__eq__</code>. Add <code>frozen=True</code> for immutable value objects, and always use <code>field(default_factory=list)</code> for mutable defaults. Reach for a normal class when behavior dominates, you need custom construction logic, or you're building a rich abstraction like <code>Belt</code>.</p>
+  </div></details>
+
+  <details class="appx"><summary>“classmethod vs staticmethod — I always forget.”</summary><div class="body akey">
+    <p>Does it need to <b>build an instance</b> or otherwise use the class? <code>@classmethod</code> (it gets <code>cls</code>) — that's your alternate constructor. Does it need <b>neither the instance nor the class</b>, but logically belongs on the class? <code>@staticmethod</code>. Everything else — the common case — is a plain instance method taking <code>self</code>.</p>
+  </div></details>
+
+  <details class="appx"><summary>“Why did adding <code>__eq__</code> break putting objects in a set?”</summary><div class="body akey">
+    <p>Defining <code>__eq__</code> makes Python drop the default <code>__hash__</code>, leaving the class unhashable — because two objects that are “equal” must share a hash to behave correctly in sets and dicts. Add <code>__hash__</code> over the <em>same fields</em> you compare. If those fields can mutate after the object is stored, consider leaving the class unhashable on purpose.</p>
+  </div></details>
+
+  <details class="appx"><summary>“Isn't an ABC overkill for a small project?”</summary><div class="body akey">
+    <p>Often, yes — don't add ceremony you don't need. An ABC earns its place when you have a real family of interchangeable types and want the language to <em>enforce</em> that each one implements the agreed methods (so a forgotten method fails loudly at creation, not silently later). For two quick classes, a plain base — or no base at all — is fine.</p>
+  </div></details>
+
+  <details class="appx"><summary>“This is a lot. Where do I actually start in my own code?”</summary><div class="body akey">
+    <p>Find the place your code passes the <em>same few values</em> around together, or a function that always takes the same dict and reaches into the same keys. That clump is a class waiting to happen. Bundle the data into an object, move the functions that act on it into methods, and let it grow from there. You don't need inheritance or SOLID on day one — those arrive when the code strains.</p>
+  </div></details>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Take it home</span>
+  <h2>Applying these patterns to your own projects</h2>
+  <p>A practical sequence for refactoring real code toward objects, without over-engineering:</p>
+  <ul class="obj">
+    <li><span class="num">1</span><span>Spot a <b>clump</b> of values that always travel together (often a dict you keep passing around). Make it a class; move the functions that touch it into methods.</span></li>
+    <li><span class="num">2</span><span>Give it a useful <code>__repr__</code> immediately. Add <code>__eq__</code>/<code>__hash__</code> only when you compare or deduplicate; <code>__lt__</code> only when you sort.</span></li>
+    <li><span class="num">3</span><span>Reach for a <b>collection class</b> (like <code>Belt</code>) only when a bare list starts growing helper functions around it.</span></li>
+    <li><span class="num">4</span><span>Use <b>composition</b> first. Add <b>inheritance</b> only for a genuine “is-a” family; reach for an <b>ABC</b> when you want the contract enforced.</span></li>
+    <li><span class="num">5</span><span>Promote attributes to <b>properties</b> when they need computing or validating. Use <code>@dataclass</code> for plain value holders.</span></li>
+    <li><span class="num">6</span><span>When a policy or behavior has variants, <b>inject an abstraction</b> (Dependency Inversion) so new variants are new classes (Open/Closed).</span></li>
+  </ul>
+  <div class="callout c-key"><span class="tag">◆ The guardrail</span>
+    <p>Every pattern here is a response to a real strain in the code. If you can't name the strain a pattern relieves, you probably don't need it yet. Simplicity first; structure when the code asks.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Keep this</span>
+  <h2>One-page cheat sheet</h2>
+  <p class="lead">The whole week, condensed. (Also in <code>code/day5/CHEATSHEET.md</code> to print.)</p>
+
+  <h3>Day 1 · Classes &amp; Instances</h3>
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">cheatsheet</span><span class="lang">python</span></div>
+<pre class="code"><code>class Plate:
+    currency = "$"                 # CLASS attribute — shared
+    def __init__(self, item, color):
+        self.item = item           # INSTANCE attribute — per object
+        self.extras = []           # mutable default in __init__, not the class body
+    def __repr__(self):
+        return f"Plate(item={self.item!r})"</code></pre></div>
+
+  <h3>Day 2 · Methods &amp; the Data Model</h3>
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">cheatsheet</span><span class="lang">python</span></div>
+<pre class="code"><code>def add_extra(self, x): ...                 # instance method
+@classmethod
+def from_order(cls, t): return cls(...)      # alternate constructor
+@staticmethod
+def format_money(a): return f"${a:.2f}"      # pure helper
+# dunders: __str__/__repr__, __eq__ + __hash__, __lt__,
+#          __len__/__getitem__/__iter__/__contains__/__add__</code></pre></div>
+
+  <h3>Day 3 · Inheritance &amp; Composition</h3>
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">cheatsheet</span><span class="lang">python</span></div>
+<pre class="code"><code>class MenuItem(ABC):
+    @abstractmethod
+    def prep_seconds(self): ...     # contract for the family
+class Nigiri(MenuItem):             # is-a
+    def prep_seconds(self): return 40
+# Plate HAS-A dish (composition). Prefer composition when unsure.</code></pre></div>
+
+  <h3>Day 4 · Properties, Dataclasses &amp; SOLID</h3>
+  <div class="codeblock"><div class="codebar"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="fname">cheatsheet</span><span class="lang">python</span></div>
+<pre class="code"><code>@property
+def price(self): return self.prices[self._color]   # computed, read-only
+@dataclass(frozen=True)
+class Money: amount: float; currency: str = "$"     # immutable value
+# SOLID: SRP · Open/Closed · Liskov · Interface Segregation · Dependency Inversion
+# inject an abstraction -> new behavior = new class, no edits</code></pre></div>
+
+  <table class="tbl">
+    <thead><tr><th>dict / tuple when…</th><th>class when…</th></tr></thead>
+    <tbody>
+      <tr><td>pure data, no behavior</td><td>data + behavior belong together</td></tr>
+      <tr><td>one-off, small, disposable</td><td>many of them; it will grow</td></tr>
+      <tr><td>config / lookup table</td><td>has identity + changing state</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Bonus take-home</span>
+  <h2>The <code>python-oop</code> SKILL.md</h2>
+  <p>Bundled with this course is <code>python-oop/SKILL.md</code> — a skill file you can drop into an AI coding assistant (Claude Code, Cowork, or any agent that reads skills). It teaches the assistant to write Python OOP <em>in this course's style</em>: store-data/do-stuff framing, let the code ask for the class, prefer composition, properties when an attribute needs to think, dataclasses for value holders, and SOLID applied lightly rather than ceremonially.</p>
+  <div class="callout c-try"><span class="tag">▶ How to use it</span>
+    <p>Place the <code>python-oop/</code> folder where your assistant looks for skills (for Claude Code/Cowork, your skills directory). Then ask it to “build X using the python-oop skill,” and it'll follow the same progressions you learned this week — naming the strain before reaching for a pattern.</p>
+  </div>
+  <div class="callout c-stephen"><span class="tag">▣ Why a skill, not just a prompt</span>
+    <p>A good skill encodes <em>judgement</em>, not just syntax: when <em>not</em> to add a class, when an ABC is overkill, why a property beats a getter. That's the part that's easy to lose when an assistant pattern-matches to “enterprise” OOP. The skill keeps the restraint.</p>
+  </div>
+</section>
+
+<hr class="belt">
+
+<section class="reveal">
+  <span class="secnum">Congratulations</span>
+  <h2>You finished the week</h2>
+  <div class="snap">
+    <h3>🍣 What you can now do</h3>
+    <ul>
+      <li>Decide when an object beats a dict — and justify it</li>
+      <li>Write classes with clean construction, a real data model, and useful reprs</li>
+      <li>Choose inheritance vs composition deliberately, and use ABCs as contracts</li>
+      <li>Use properties and dataclasses to keep state correct and code short</li>
+      <li>Apply SOLID — especially Open/Closed and Dependency Inversion — without over-engineering</li>
+      <li>Read and extend a full, working simulator you built one strain at a time</li>
+    </ul>
+    <p style="margin:.6em 0 0; color:#9fd3b6">The complete project lives in <code>code/day5/</code>. Run <code>python simulate.py</code> any time.</p>
+  </div>
+  <div class="callout c-key"><span class="tag">◆ Parting idea</span>
+    <p>Good OOP isn't about using every feature — it's about reaching for the right one at the right moment, and not before. You now have the whole toolkit <em>and</em> the judgement for when to leave it in the bag. <span class="jp">お疲れ様でした。</span></p>
+  </div>
+</section>
+
+</main>
+
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="next"><span class="arrow">★</span>
+      <div><b>That's the course.</b><br>
+      <span style="color:var(--ink-soft); font-size:.96rem">Keep the codebase in <code>code/day5/</code>, the cheat sheet in <code>CHEATSHEET.md</code>, and drop the <code>python-oop</code> skill into your AI assistant to keep building in this style.</span></div>
+    </div>
+    <p class="fineprint"><b>About this course.</b> A self-paced replica of Stephen Gruppetta's live workshop <em>"Object-Oriented Python: Master OOP &amp; Write More Pythonic Code"</em> (Real Python), rebuilt around a sushi-conveyor simulator with the same 2-hours-per-day, Monday–Friday structure and the "store data, do stuff; let the code ask for each concept" approach from <em>The Python Coding Stack</em>. Created for personal study; all credit for the original curriculum and pedagogy belongs to Stephen Gruppetta and Real Python.</p>
+    <p class="fineprint">🍣 Day 5 of 5 · Object-Oriented Python · the conveyor-belt course</p>
+  </div>
+</footer>
+
+
+<script>
+/* ---------- scroll progress ---------- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  prog.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + '%';
+}, {passive:true});
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+}, {threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- conveyor belt animation ---------- */
+(function(){
+  const plates = Array.from(document.querySelectorAll('#plates .plate'));
+  if(!plates.length) return;
+  const W = 880, span = 1000;        // virtual track width
+  let xs = plates.map(p => parseFloat(p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]));
+  let last = performance.now();
+  const speed = 34;                  // px/sec
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const dt = (now-last)/1000; last = now;
+    for(let i=0;i<plates.length;i++){
+      xs[i] -= speed*dt;
+      if(xs[i] < -70) xs[i] += span;             // wrap around
+      plates[i].setAttribute('transform', `translate(${xs[i].toFixed(1)},150)`);
+    }
+    if(!prefersReduced) requestAnimationFrame(frame);
+  }
+  if(!prefersReduced) requestAnimationFrame(frame);
+})();
+
+/* ---------- quiz ---------- */
+document.querySelectorAll('#quiz .q').forEach(q=>{
+  const correct = parseInt(q.dataset.correct,10);
+  const opts = Array.from(q.querySelectorAll('.opt'));
+  const fb = q.querySelector('.fb');
+  opts.forEach((opt,i)=>{
+    opt.addEventListener('click', ()=>{
+      opts.forEach(o=>{o.disabled=true;});
+      opts[correct].classList.add('correct');
+      if(i!==correct) opt.classList.add('wrong');
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ---------- minimal, self-contained Python highlighter ---------- */
+(function(){
+  const KW = /\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|with|try|except|finally|raise|pass|lambda|yield|global|nonlocal|is|del|assert|break|continue)\b/g;
+  const BOOL = /\b(None|True|False)\b/g;
+  const SELF = /\b(self|cls)\b/g;
+  const BUILTIN = /\b(print|len|sum|range|type|hasattr|str|int|float|list|dict|set|tuple|super|isinstance|enumerate|sorted|join|append)\b/g;
+  const NUM = /\b(\d+\.?\d*)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hl(src){
+    const store=[]; const P0=0xE000;
+    const stash = s => { store.push(s); return '\u0001'+String.fromCharCode(P0+store.length-1)+'\u0001'; };
+    let code = esc(src);
+    code = code.replace(/#[^\n]*/g, m=>stash('<span class="t-c">'+m+'</span>'));
+    code = code.replace(/([rbuf]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+                        m=>stash('<span class="t-s">'+m+'</span>'));
+    code = code.replace(/@[\w.]+/g, m=>'<span class="t-d">'+m+'</span>');
+    code = code.replace(KW, '<span class="t-k">$1</span>');
+    code = code.replace(BOOL, '<span class="t-b">$1</span>');
+    code = code.replace(SELF, '<span class="t-se">$1</span>');
+    code = code.replace(BUILTIN, '<span class="t-bi">$1</span>');
+    code = code.replace(NUM, '<span class="t-n">$1</span>');
+    code = code.replace(/\u0001([\uE000-\uF8FF])\u0001/g, (m,ch)=> store[ch.charCodeAt(0)-P0]);
+    return code;
+  }
+  // skip blocks that already contain hand-authored markup (the trap blocks)
+  document.querySelectorAll('pre.code > code').forEach(el=>{
+    if(el.querySelector('span')) return;     // already has wrongmark/rightmark/manual spans
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>
